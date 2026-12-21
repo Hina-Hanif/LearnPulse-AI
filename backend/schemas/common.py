@@ -7,14 +7,24 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+NON_DIAGNOSTIC_DISCLAIMER = (
+    "Educational assessment support only. Classifications represent possible "
+    "evidence for teacher review and do not diagnose learning disabilities or "
+    "medical conditions."
+)
 
-class VerdictType(StrEnum):
-    """Four-way barrier-aware misconception classification."""
 
-    CONCEPT_GAP = "concept_gap"
-    POSSIBLE_FORMAT_BARRIER = "possible_format_barrier"
-    BOTH = "both"
-    UNCLEAR_TEACHER_REVIEW = "unclear_teacher_review"
+class ClassificationOutcome(StrEnum):
+    """Exact four-way barrier-aware misconception classification outcomes."""
+
+    CONCEPT_GAP = "Concept Gap"
+    POSSIBLE_FORMAT_BARRIER = "Possible Format Barrier"
+    BOTH = "Both"
+    UNCLEAR_TEACHER_REVIEW = "Unclear — Teacher Review Required"
+
+
+# Backward-compatible alias for earlier initialization imports.
+VerdictType = ClassificationOutcome
 
 
 class BarrierFormat(StrEnum):
@@ -27,7 +37,11 @@ class BarrierFormat(StrEnum):
 
 
 class ConfidenceLevel(StrEnum):
-    """Agreement-based confidence derived from repeated classification runs."""
+    """Confidence level reported alongside structured evidence for teacher review.
+
+    Confidence reflects clarity of available response evidence only; it is never
+    proof of a learning disability or medical condition.
+    """
 
     HIGH = "high"
     MEDIUM = "medium"
@@ -40,6 +54,15 @@ class TeacherReviewStatus(StrEnum):
     PENDING = "pending"
     ACCEPTED = "accepted"
     OVERRIDDEN = "overridden"
+
+
+class AnalysisStatus(StrEnum):
+    """Lifecycle status of an analysis or orchestrated report."""
+
+    COMPLETED = "completed"
+    PENDING_ALTERNATIVE_RESPONSE = "pending_alternative_response"
+    UNCLEAR_INSUFFICIENT_EVIDENCE = "unclear_insufficient_evidence"
+    UNAVAILABLE_MISSING_API_KEY = "unavailable_missing_api_key"
 
 
 class HealthResponse(BaseModel):
@@ -56,6 +79,37 @@ class HealthResponse(BaseModel):
         default="in_memory",
         description="Active MVP storage backend (no database used in MVP).",
     )
+
+
+class ConfigStatusResponse(BaseModel):
+    """Response model for GET /api/config/status (never exposes secrets)."""
+
+    service: str = Field(description="Application service name.")
+    environment: str = Field(description="Active runtime environment.")
+    gemini_configured: bool = Field(
+        description="Whether a non-placeholder GEMINI_API_KEY is set on the backend."
+    )
+    gemini_model: str = Field(description="Configured Gemini model identifier.")
+    ready_for_ai_requests: bool = Field(
+        description="True when AI endpoints can invoke Gemini."
+    )
+    storage_mode: str = Field(
+        default="in_memory",
+        description="Temporary MVP storage mode (database-free).",
+    )
+    orchestrator_enabled: bool = Field(
+        default=True,
+        description="Whether the central Orchestrator is enabled.",
+    )
+    agents_registered: list[str] = Field(
+        default_factory=lambda: [
+            "assessment_agent",
+            "barrier_analysis_agent",
+            "intervention_agent",
+        ],
+        description="Registered specialized AI agents.",
+    )
+    message: str = Field(description="Human-readable configuration readiness summary.")
 
 
 class ErrorResponse(BaseModel):

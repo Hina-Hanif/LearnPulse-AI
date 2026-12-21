@@ -1,10 +1,22 @@
-"""Independent AI agent modules for LearnPulse AI.
+"""Independent AI agent modules and Orchestrator for LearnPulse AI.
 
-Agents (Assessment, Barrier Analysis, Verification, Intervention) and the
-Orchestrator will be implemented in subsequent development phases on top of
-the shared BaseAgent contract.
+Architecture contains exactly:
+- 1 Orchestrator (LearnPulseOrchestrator)
+- 1 Assessment Agent (AssessmentAgent)
+- 1 Barrier Analysis Agent (BarrierAnalysisAgent)
+- 1 Intervention Agent (InterventionAgent)
 """
 
+from agents.assessment_agent import AssessmentAgent
+from agents.barrier_agent import BarrierAnalysisAgent
 from agents.base import BaseAgent
+from agents.intervention_agent import InterventionAgent
+from agents.orchestrator import LearnPulseOrchestrator
 
-__all__ = ["BaseAgent"]
+__all__ = [
+    "AssessmentAgent",
+    "BarrierAnalysisAgent",
+    "BaseAgent",
+    "InterventionAgent",
+    "LearnPulseOrchestrator",
+]

@@ -7,7 +7,7 @@ LearnPulse AI is an AI-powered educational assessment assistant built around **B
 1. **Concept Gap** — Conceptual understanding appears missing across formats.
 2. **Possible Format Barrier** — Understanding appears present when wording, language, or response format barriers are reduced.
 3. **Both** — Evidence suggests both partial misconception and format interference.
-4. **Unclear — Teacher Review Required** — Evidence is mixed, contradictory, or AI classification runs disagree.
+4. **Unclear — Teacher Review Required** — Evidence is mixed, contradictory, or insufficient for a confident classification.
 
 > **Important Responsible AI Notice:** LearnPulse AI is an educational decision-support tool for teachers. It is **not** a medical, psychological, or learning-disability diagnosis system. All classifications are presented as *possible evidence* requiring teacher judgment and override control.
 
@@ -62,7 +62,7 @@ See [docs/architecture.md](docs/architecture.md) for the complete system design,
 - Frontend and backend responsibilities
 - REST API contracts
 - Gemini API integration and structured output enforcement
-- Multi-agent orchestration and 3-run agreement scoring
+- Multi-agent orchestration (1 Orchestrator + 3 specialized agents: Assessment, Barrier Analysis, Intervention) with teacher-review safeguards
 - Database-free MVP state architecture with a clean PostgreSQL migration path
 - PyMuPDF worksheet processing, error handling, and Responsible AI guardrails
 

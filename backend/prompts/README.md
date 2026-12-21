@@ -3,8 +3,7 @@
 This directory stores versioned, auditable prompt templates for LearnPulse AI agents:
 
 - `assessment_v1.py` — Rubric-based scoring and verbatim evidence extraction
-- `barrier_analysis_v1.py` — Alternative-format generation (simplified wording, Urdu/Hindi, visual/spoken-style) and cross-attempt comparison
-- `verification_v1.py` — Objective Lock equivalence and evidence-grounding checklist
+- `barrier_analysis_v1.py` — Equivalent alternative-format generation (simplified wording, Urdu/Hindi, visual/spoken-style), cross-attempt comparison, and 4-way classification
 - `intervention_v1.py` — Verdict-aligned instructional interventions and reassessment prompts
 
 ## Prompt Design Guardrails

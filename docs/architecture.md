@@ -7,8 +7,8 @@
 Traditional grading treats every wrong answer identically. LearnPulse AI investigates *why* a student missed a question by:
 
 1. Scoring the original response against a teacher-approved rubric with direct evidence quotes.
-2. Generating verified equivalent alternative-format questions (simplified reading load, Urdu/Hindi language-of-instruction version, or visual/structured prompt) protected by an **Objective Lock** so the tested concept and rigor are never diluted.
-3. Comparing conceptual understanding across attempts using a multi-run agreement protocol.
+2. Generating equivalent alternative-format questions (simplified reading load, Urdu/Hindi language-of-instruction version, or visual/structured prompt) while preserving the teacher-approved learning objective so the tested concept and rigor are never diluted.
+3. Comparing conceptual understanding across attempts using structured rubric evidence and teacher-review safeguards.
 4. Classifying each case into one of four actionable outcomes:
    - `concept_gap` (**Concept Gap**)
    - `possible_format_barrier` (**Possible Format Barrier**)
@@ -40,11 +40,10 @@ flowchart LR
         Schemas["Pydantic v2 Schemas (schemas/)"]
     end
 
-    subgraph Agents["Independent Python AI Agents"]
+    subgraph Agents["Independent Python AI Agents (3 Specialized Agents)"]
         A1["Assessment Agent"]
         A2["Barrier Analysis Agent"]
-        A3["Verification Agent"]
-        A4["Intervention Agent"]
+        A3["Intervention Agent"]
     end
 
     Gemini["Google Gemini API (google-genai)"]
@@ -59,8 +58,7 @@ flowchart LR
     Orch --> A1
     Orch --> A2
     Orch --> A3
-    Orch --> A4
-    A1 & A2 & A3 & A4 <-->|"Structured JSON Schemas"| Gemini
+    A1 & A2 & A3 <-->|"Structured JSON Schemas"| Gemini
     Orch -.->|"Validates all I/O"| Schemas
 ```
 
@@ -71,8 +69,8 @@ flowchart LR
 Built with **Next.js (App Router)**, **React**, **TypeScript**, and **Tailwind CSS**, the frontend is strictly a presentation and interaction layer:
 
 - **Teacher Workflow Screens** (planned for subsequent phases):
-  - *Assessment Setup*: Enter or upload a worksheet PDF, define and confirm the locked learning objective (`Objective Lock`), configure rubric criteria, and load student answers (or one-click fictional sample classroom).
-  - *Investigation & Results*: Display rubric scores with inline evidence highlights, verified alternative-format questions, side-by-side attempt comparison, 4-way classification badge, agreement score (`3/3`, `2/3`, or forced `Unclear`), and intervention recommendations.
+  - *Assessment Setup*: Enter or upload a worksheet PDF, define and confirm the teacher-approved learning objective, configure rubric criteria, and load student answers (or one-click fictional sample classroom).
+  - *Investigation & Results*: Display rubric scores with inline evidence highlights, equivalent alternative-format questions, side-by-side attempt comparison, 4-way classification badge, structured confidence & evidence summary (with explicit `Unclear — Teacher Review Required` safeguards), and intervention recommendations.
   - *Class Overview & Teacher Review*: Aggregate verdicts across a class, support human-in-the-loop accept/override actions with teacher notes, and provide a print-friendly teacher report view.
 - **Client State & Resilient Demo Mode**:
   - Manages active session state in React state (no browser-side database).
@@ -91,7 +89,7 @@ Built with **Python**, **FastAPI**, and **Pydantic v2**, the backend owns all do
 - **`config.py`**: Typed environment-variable loading (`python-dotenv`), enforcing secure separation between runtime configuration and code.
 - **`api/routes/`**: Thin HTTP controllers that validate incoming payloads with Pydantic, delegate work to services or the orchestrator, and return typed JSON responses.
 - **`schemas/`**: Single source of truth for request models, response models, enums, and structured LLM output contracts.
-- **`services/`**: Non-LLM domain infrastructure (PyMuPDF worksheet extraction, Gemini API client wrapper, in-memory store abstraction, and deterministic agreement/comparison helpers).
+- **`services/`**: Non-LLM domain infrastructure (PyMuPDF worksheet extraction, Gemini API client wrapper, in-memory store abstraction, and deterministic comparison/validation helpers).
 - **`agents/`**: Independent, testable Python modules implementing each AI capability behind a common agent interface, coordinated by an orchestrator.
 - **`prompts/`**: Versioned, auditable prompt templates separated from execution code to simplify tuning and responsible-AI auditing.
 
@@ -108,8 +106,8 @@ Frontend and backend are deployed and developed as independent services communic
 | `/api/health` | `GET` | Service liveness & configuration readiness (never exposes secrets) | Initialized |
 | `/api/worksheet/analyze` | `POST` | Extract text via PyMuPDF and flag readability/format barrier signals | Next Phase |
 | `/api/assessment/evaluate` | `POST` | Score student answer against rubric and extract evidence quotes | Next Phase |
-| `/api/barrier/generate` | `POST` | Generate and verify equivalent alternative-format questions | Next Phase |
-| `/api/barrier/compare` | `POST` | Compare original vs. alternative attempts, run 3x agreement check, classify | Next Phase |
+| `/api/barrier/generate` | `POST` | Generate equivalent alternative-format questions aligned to the learning objective | Next Phase |
+| `/api/barrier/compare` | `POST` | Compare original vs. alternative attempts and classify with structured evidence | Next Phase |
 | `/api/intervention/generate` | `POST` | Generate verdict-aligned instructional intervention & reassessment item | Next Phase |
 | `/api/report/generate` | `POST` | Compile structured teacher report incorporating any teacher overrides | Next Phase |
 
@@ -126,29 +124,26 @@ Frontend and backend are deployed and developed as independent services communic
 - **Structured Output Enforcement**: Every Gemini request supplies a JSON schema derived from Pydantic models (`response_mime_type="application/json"` + schema constraint) and parses the raw output back through Pydantic's `model_validate_json()`. Malformed or missing fields are rejected immediately.
 - **Model Configuration**:
   - Model name is configurable via `GEMINI_MODEL` environment variable (e.g., `gemini-2.5-flash` for low latency and structured JSON reliability).
-  - Classification runs use low temperature (`<= 0.2`) to maximize consistency.
-- **Agreement Scoring Protocol**:
-  - The classification step executes **3 independent low-temperature runs**.
-  - `3/3` agreement → `high` confidence.
-  - `2/3` agreement → `medium` confidence.
-  - `< 2/3` agreement (disagreement) → automatically downgraded to `unclear_teacher_review` with `low` confidence.
+  - Analytical and classification calls use low temperature (`<= 0.2`) to maximize determinism and consistency.
+- **Structured Validation & Teacher-Review Safeguards**:
+  - Every agent call runs once with strict Pydantic schema enforcement rather than redundant multi-run voting, keeping latency and API quota usage predictable.
+  - When evidence across attempts is mixed, insufficient, or low-confidence, the Barrier Analysis Agent and Orchestrator explicitly route the case to `unclear_teacher_review` rather than forcing a high-certainty label.
 - **Resilience**: Bounded request timeouts, exponential backoff on transient `429`/`5xx` errors, and up to 1–2 schema-repair retries before surfacing a clean error so the frontend can offer cached demo fallback if needed.
 
 ---
 
 ## 7. Agent Orchestration
 
-AI logic is decomposed into **four independent Python agent modules** plus a deterministic **Orchestrator** (`backend/agents/`):
+AI logic is decomposed into **three independent specialized Python agent modules** coordinated by **one Orchestrator** (`backend/agents/`):
 
 | Module | Responsibility | Primary Inputs | Validated Output |
 | --- | --- | --- | --- |
-| `assessment_agent.py` | Scores a student answer strictly against teacher rubric criteria and extracts verbatim evidence quotes. | Question, locked objective, rubric, student answer | `AssessmentResult` (scores, evidence quotes, missing concepts) |
-| `barrier_agent.py` | Generates matched alternative-format questions (simplified English, Urdu/Hindi, visual/spoken-style) and performs cross-attempt evidence comparison & 4-way classification. | Original question, objective, attempts, rubric | `AlternativeQuestionSet`, `BarrierClassification` |
-| `verification_agent.py` | Independent quality gate enforcing **Objective Lock**: verifies each alternative preserves the core concept and difficulty without simplifying away the assessed skill, and checks that classification claims are grounded in evidence quotes. | Original question, candidate alternative, locked objective, draft verdict | `VerificationResult` (`verified_equivalent`, checklist findings, rejection reason) |
-| `intervention_agent.py` | Produces verdict-specific teacher actions and a matched reassessment prompt aligned to the verified cause. | Verdict, misconception summary, effective format, teacher override | `InterventionPlan` |
-| `orchestrator.py` | Pure Python workflow coordinator: sequences agents, enforces Objective Lock rejections/regenerations, executes the 3-run agreement vote, validates every boundary with Pydantic, and aggregates final reports. | Request payloads from FastAPI routes | End-to-end validated workflow payloads |
+| `assessment_agent.py` | Scores a student answer strictly against teacher rubric criteria, extracts verbatim evidence quotes, and identifies missing concepts. | Question, learning objective, rubric, student answer | `AssessmentResult` (scores, evidence quotes, missing concepts) |
+| `barrier_agent.py` | Generates equivalent alternative-format questions (simplified wording, Urdu/Hindi, visual/spoken-style) aligned to the learning objective, compares original vs. alternative attempts, and produces the 4-way classification with supporting evidence. | Original question, learning objective, attempts, rubric | `AlternativeQuestionSet`, `BarrierClassification` |
+| `intervention_agent.py` | Produces verdict-specific teacher actions and a matched reassessment prompt aligned to the identified cause. | Verdict, misconception summary, effective format, teacher override | `InterventionPlan` |
+| `orchestrator.py` | Pure Python workflow coordinator: sequences the three specialized agents, validates every boundary with Pydantic v2, enforces teacher-review fallback rules (`unclear_teacher_review`) on ambiguous or low-confidence cases, and aggregates final reports. | Request payloads from FastAPI routes | End-to-end validated workflow payloads |
 
-Because each agent implements a shared abstract contract (`backend/agents/base.py`), agents can be unit-tested in isolation with mocked LLM responses and benchmarked against synthetic test suites.
+Because each agent implements a shared abstract contract (`backend/agents/base.py`), agents can be unit-tested in isolation with mocked LLM responses and evaluated against synthetic test cases.
 
 ---
 
@@ -170,10 +165,10 @@ Per MVP architectural constraints, **no database engine or ORM is installed or u
 
 ## 9. PDF Processing (`PyMuPDF`)
 
-Worksheet ingestion uses **PyMuPDF** (`pymupdf` / `fitz`) in a dedicated backend service (`backend/services/pdf_service.py`, to be implemented in the next phase):
+Worksheet ingestion uses **PyMuPDF** (`import pymupdf`) in a dedicated backend service (`backend/services/pdf_service.py`, to be implemented in the next phase):
 
 - **Validation**: Enforce MIME type (`application/pdf`), PDF magic header (`%PDF-`), maximum file size (e.g., 10 MB), and maximum page count (e.g., 15 pages) before parsing.
-- **Extraction**: Extract text page-by-page in memory from uploaded byte streams (`fitz.open(stream=pdf_bytes, filetype="pdf")`)—avoiding writing untrusted user uploads to disk.
+- **Extraction**: Extract text page-by-page in memory from uploaded byte streams (`pymupdf.open(stream=pdf_bytes, filetype="pdf")`)—avoiding writing untrusted user uploads to disk.
 - **Barrier Pre-Analysis**: Compute deterministic readability/complexity signals (sentence length, stacked multi-part instructions, dense clauses) prior to LLM analysis.
 - **Failure Modes**: Explicitly detect encrypted/password-protected PDFs, corrupted files, and scanned image-only PDFs (zero extractable text) and return actionable `422` user messages asking the teacher to paste text or upload a text-selectable PDF.
 
@@ -189,7 +184,7 @@ Errors are handled consistently across every layer:
 | PDF Processing | Oversized, corrupt, encrypted, or image-only PDF | Return `400`/`422` with clear teacher-actionable guidance; never crash worker. |
 | AI Schema Validation | Gemini returns malformed or incomplete JSON | Retry up to 2 times with validation error feedback; if still invalid, return `502 Bad Gateway` with safe error code. |
 | Upstream Gemini API | Rate limit (`429`), timeout, or missing API key | Return `503 Service Unavailable` (or `500` if misconfigured) without leaking stack traces or keys; UI surfaces a non-blocking banner and offers cached sample mode. |
-| Agreement Disagreement | 3 classification runs do not reach consensus | Not treated as a crash—deterministically mapped to `unclear_teacher_review`. |
+| Ambiguous / Low-Confidence Evidence | Contradictory or insufficient evidence across attempts | Not treated as a crash—explicitly mapped to `unclear_teacher_review` for teacher inspection. |
 
 ---
 
@@ -205,6 +200,6 @@ Errors are handled consistently across every layer:
   - Restrictive CORS allow-list (`CORS_ORIGINS`), HTTPS enforced in deployment, and no sensitive internals exposed in `/api/health` or error payloads.
 - **Responsible AI & Non-Diagnostic Policy**:
   - Prohibits medical, clinical, ADHD, or dyslexia claims in prompts, schemas, and UI copy.
-  - Enforces explainability via verbatim evidence quotes and transparent 3-run agreement scores.
-  - Requires explicit teacher confirmation of learning objectives (`Objective Lock`) and supports teacher override on every verdict.
+  - Enforces explainability via verbatim evidence quotes, Pydantic-validated rationale fields, and explicit `unclear_teacher_review` safeguards.
+  - Requires explicit teacher approval of learning objectives and rubrics, and supports teacher override on every verdict.
   - MVP uses exclusively fictional student data labeled *"Illustrative demonstration data"*.
