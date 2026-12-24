@@ -26,6 +26,15 @@ from schemas.common import (
 )
 from schemas.intervention import InterventionRecommendation, InterventionRequest
 from schemas.report import LearningPulseReport, OrchestratorAnalyzeRequest
+from schemas.worksheet import (
+    ExtractedWorksheet,
+    ExtractionStatus,
+    WorksheetAnalysisRequest,
+    WorksheetAnalysisResponse,
+    WorksheetPage,
+    WorksheetQuestion,
+    WorksheetUploadResponse,
+)
 
 __all__ = [
     "AlternativeQuestion",
@@ -40,6 +49,8 @@ __all__ = [
     "ConfigStatusResponse",
     "ErrorResponse",
     "EvidenceItem",
+    "ExtractedWorksheet",
+    "ExtractionStatus",
     "HealthResponse",
     "InterventionRecommendation",
     "InterventionRequest",
@@ -50,4 +61,9 @@ __all__ = [
     "StudentAnswer",
     "TeacherReviewStatus",
     "VerdictType",
+    "WorksheetAnalysisRequest",
+    "WorksheetAnalysisResponse",
+    "WorksheetPage",
+    "WorksheetQuestion",
+    "WorksheetUploadResponse",
 ]

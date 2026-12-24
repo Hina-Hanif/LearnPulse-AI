@@ -10,6 +10,7 @@ from api.routes import api_router
 from config import get_settings
 from schemas.common import ErrorResponse
 from services.gemini_service import GeminiServiceError
+from services.pdf_service import PDFProcessingError
 
 
 def create_app() -> FastAPI:
@@ -32,6 +33,17 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(PDFProcessingError)
+    async def pdf_processing_exception_handler(
+        _request: Request, exc: PDFProcessingError
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error_code=exc.error_code,
+            message=exc.message,
+            details=exc.details,
+        )
+        return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
 
     @app.exception_handler(GeminiServiceError)
     async def gemini_service_exception_handler(

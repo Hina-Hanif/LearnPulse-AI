@@ -11,6 +11,7 @@ from agents.orchestrator import LearnPulseOrchestrator
 from config import Settings, get_settings
 from schemas.report import LearningPulseReport
 from services.gemini_service import GeminiService
+from services.pdf_service import PDFWorksheetService
 from services.store import InMemoryStore, KeyValueStore
 
 _report_store: InMemoryStore[LearningPulseReport] = InMemoryStore()
@@ -19,6 +20,13 @@ _report_store: InMemoryStore[LearningPulseReport] = InMemoryStore()
 def get_report_store() -> KeyValueStore[LearningPulseReport]:
     """Return the process-local in-memory report store (MVP only, no database)."""
     return _report_store
+
+
+def get_pdf_service(
+    settings: Settings = Depends(get_settings),
+) -> PDFWorksheetService:
+    """Provide an in-memory PyMuPDF worksheet extraction service."""
+    return PDFWorksheetService(settings=settings)
 
 
 def get_gemini_service(
