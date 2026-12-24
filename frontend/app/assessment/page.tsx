@@ -2,28 +2,24 @@
 
 import { useState, type FormEvent } from "react";
 import { AssessmentResultCard } from "@/components/AssessmentResultCard";
+import { BarrierWorkflowSection } from "@/components/BarrierWorkflowSection";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { FileUpload } from "@/components/FileUpload";
+import { FinalTeacherReviewCard } from "@/components/FinalTeacherReviewCard";
+import { InterventionWorkflowSection } from "@/components/InterventionWorkflowSection";
 import { LoadingState } from "@/components/LoadingState";
 import { QuestionSelector } from "@/components/QuestionSelector";
-import {
-  createEmptyCriterion,
-  RubricEditor,
-  type RubricCriterionDraft,
-} from "@/components/RubricEditor";
+import { RubricEditor } from "@/components/RubricEditor";
 import { useSessionRecords } from "@/components/SessionContext";
 import { StudentAnswerInput } from "@/components/StudentAnswerInput";
+import { WorkflowProgressBar } from "@/components/WorkflowProgressBar";
 import { WorksheetPreview } from "@/components/WorksheetPreview";
 import {
   analyzeWorksheet,
   formatApiErrorMessage,
   uploadWorksheet,
 } from "@/lib/api";
-import type {
-  RubricCriterion,
-  WorksheetAnalysisResponse,
-  WorksheetUploadResponse,
-} from "@/lib/types";
+import type { RubricCriterion } from "@/lib/types";
 
 interface UiError {
   title: string;
@@ -32,55 +28,48 @@ interface UiError {
 }
 
 export default function WorksheetAssessmentPage() {
-  const { addRecord } = useSessionRecords();
+  const {
+    activeWorkflow,
+    patchActiveWorkflow,
+    resetActiveWorkflow,
+    addRecord,
+    updateRecordBarrier,
+    updateRecordDecision,
+    updateRecordIntervention,
+    updateRecordReassessment,
+    updateRecordInterventionReview,
+    updateRecordFinalReview,
+  } = useSessionRecords();
 
-  // Section A — Worksheet PDF & extraction state
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // Ephemeral UI status states (loading / transient errors)
   const [fileValidationError, setFileValidationError] = useState<string | null>(
     null
   );
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<UiError | null>(null);
-  const [extractedWorksheet, setExtractedWorksheet] =
-    useState<WorksheetUploadResponse | null>(null);
 
-  // Question selection / manual question state
-  const [selectedQuestionNumber, setSelectedQuestionNumber] =
-    useState<string>("");
-  const [useManualQuestion, setUseManualQuestion] = useState<boolean>(false);
-  const [manualQuestionText, setManualQuestionText] = useState<string>("");
-
-  // Section B — Learning Objective
-  const [learningObjective, setLearningObjective] = useState<string>("");
   const [objectiveError, setObjectiveError] = useState<string | null>(null);
-
-  // Section C — Rubric criteria
-  const [rubricDrafts, setRubricDrafts] = useState<RubricCriterionDraft[]>([
-    createEmptyCriterion(1),
-  ]);
   const [rubricError, setRubricError] = useState<string | null>(null);
-
-  // Section D — Student Answer
-  const [studentAnswer, setStudentAnswer] = useState<string>("");
   const [answerError, setAnswerError] = useState<string | null>(null);
 
-  // Section E — Submission & Results
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<UiError | null>(null);
-  const [analysisResult, setAnalysisResult] =
-    useState<WorksheetAnalysisResponse | null>(null);
-  const [submittedRubric, setSubmittedRubric] = useState<RubricCriterion[]>([]);
+
+  const handleResetSession = () => {
+    resetActiveWorkflow();
+    setFileValidationError(null);
+    setUploadError(null);
+    setObjectiveError(null);
+    setRubricError(null);
+    setAnswerError(null);
+    setSubmitError(null);
+  };
 
   const handleFileSelected = async (file: File) => {
-    setSelectedFile(file);
+    if (uploading) return;
     setUploadError(null);
     setSubmitError(null);
-    setExtractedWorksheet(null);
-    setAnalysisResult(null);
-    setSelectedQuestionNumber("");
-    setUseManualQuestion(false);
-    setManualQuestionText("");
     setUploading(true);
     setUploadProgress(0);
 
@@ -88,15 +77,18 @@ export default function WorksheetAssessmentPage() {
       const response = await uploadWorksheet(file, (pct) =>
         setUploadProgress(pct)
       );
-      setExtractedWorksheet(response);
-
-      if (response.questions.length > 0) {
-        setSelectedQuestionNumber(response.questions[0].question_number);
-        setUseManualQuestion(false);
-      } else {
-        setUseManualQuestion(true);
-      }
+      patchActiveWorkflow({
+        selectedFile: file,
+        extractedWorksheet: response,
+        selectedQuestionNumber:
+          response.questions.length > 0
+            ? response.questions[0].question_number
+            : "",
+        useManualQuestion: response.questions.length === 0,
+        manualQuestionText: "",
+      });
     } catch (err) {
+      // Preserve prior session state if upload fails; only report the error cleanly.
       setUploadError(formatApiErrorMessage(err));
     } finally {
       setUploading(false);
@@ -105,26 +97,28 @@ export default function WorksheetAssessmentPage() {
   };
 
   const handleFileRemoved = () => {
-    setSelectedFile(null);
+    patchActiveWorkflow({
+      selectedFile: null,
+      extractedWorksheet: null,
+      selectedQuestionNumber: "",
+      useManualQuestion: false,
+      manualQuestionText: "",
+    });
     setFileValidationError(null);
     setUploadError(null);
-    setExtractedWorksheet(null);
-    setSelectedQuestionNumber("");
-    setUseManualQuestion(false);
-    setManualQuestionText("");
-    setAnalysisResult(null);
     setSubmitError(null);
   };
 
   const buildValidatedRubric = (): RubricCriterion[] | null => {
-    if (rubricDrafts.length === 0) {
+    const drafts = activeWorkflow.rubricDrafts;
+    if (drafts.length === 0) {
       setRubricError("Add at least one rubric criterion before submitting.");
       return null;
     }
 
     const parsed: RubricCriterion[] = [];
-    for (let i = 0; i < rubricDrafts.length; i += 1) {
-      const item = rubricDrafts[i];
+    for (let i = 0; i < drafts.length; i += 1) {
+      const item = drafts[i];
       const name = item.name.trim();
       const description = item.description.trim();
       const maxPoints = Number.parseFloat(item.maxPoints);
@@ -163,18 +157,19 @@ export default function WorksheetAssessmentPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting || uploading) return;
     setSubmitError(null);
 
     let hasError = false;
 
-    if (!selectedFile) {
+    if (!activeWorkflow.selectedFile) {
       setFileValidationError("Please upload a worksheet PDF before submitting.");
       hasError = true;
     } else {
       setFileValidationError(null);
     }
 
-    const trimmedObjective = learningObjective.trim();
+    const trimmedObjective = activeWorkflow.learningObjective.trim();
     if (!trimmedObjective) {
       setObjectiveError("Please enter a learning objective.");
       hasError = true;
@@ -187,7 +182,7 @@ export default function WorksheetAssessmentPage() {
       hasError = true;
     }
 
-    const trimmedAnswer = studentAnswer.trim();
+    const trimmedAnswer = activeWorkflow.studentAnswer.trim();
     if (!trimmedAnswer) {
       setAnswerError("Please enter the student's answer before submitting.");
       hasError = true;
@@ -196,9 +191,9 @@ export default function WorksheetAssessmentPage() {
     }
 
     const isScannedNoText =
-      extractedWorksheet?.extraction_status ===
+      activeWorkflow.extractedWorksheet?.extraction_status ===
       "no_extractable_text_ocr_unsupported";
-    const trimmedManualQuestion = manualQuestionText.trim();
+    const trimmedManualQuestion = activeWorkflow.manualQuestionText.trim();
     if (isScannedNoText && !trimmedManualQuestion) {
       setSubmitError({
         title: "Manual question text required",
@@ -209,29 +204,43 @@ export default function WorksheetAssessmentPage() {
       hasError = true;
     }
 
-    if (hasError || !selectedFile || !validatedRubric) {
+    if (hasError || !activeWorkflow.selectedFile || !validatedRubric) {
       return;
     }
 
     setSubmitting(true);
-    setAnalysisResult(null);
 
     try {
       const response = await analyzeWorksheet({
-        file: selectedFile,
+        file: activeWorkflow.selectedFile,
         learningObjective: trimmedObjective,
         rubric: validatedRubric,
         studentAnswer: trimmedAnswer,
         selectedQuestionNumber:
-          !useManualQuestion && !trimmedManualQuestion
-            ? selectedQuestionNumber || null
+          !activeWorkflow.useManualQuestion && !trimmedManualQuestion
+            ? activeWorkflow.selectedQuestionNumber || null
             : null,
         questionTextOverride: trimmedManualQuestion || null,
       });
 
-      setAnalysisResult(response);
-      setSubmittedRubric(validatedRubric);
-      addRecord(selectedFile.name, response);
+      const recordId = addRecord(activeWorkflow.selectedFile.name, response);
+      // Only update session results after success so API failures never destroy existing data.
+      patchActiveWorkflow({
+        currentRecordId: recordId,
+        analysisResult: response,
+        submittedRubric: validatedRubric,
+        submittedStudentAnswer: trimmedAnswer,
+        generatedAlternative: null,
+        editedAlternativeQuestion: "",
+        alternativeAnswer: "",
+        barrierResult: null,
+        barrierDecision: null,
+        interventionRecommendation: null,
+        practiceAnswers: { 1: "", 2: "", 3: "" },
+        reassessmentResult: null,
+        interventionReview: null,
+        finalReview: null,
+      });
     } catch (err) {
       setSubmitError(formatApiErrorMessage(err));
     } finally {
@@ -239,11 +248,24 @@ export default function WorksheetAssessmentPage() {
     }
   };
 
+  const {
+    analysisResult,
+    submittedRubric,
+    submittedStudentAnswer,
+    currentRecordId,
+  } = activeWorkflow;
+
   return (
     <div className="space-y-6">
+      <WorkflowProgressBar
+        workflow={activeWorkflow}
+        onResetSession={handleResetSession}
+      />
+
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Section A — Upload Worksheet */}
         <section
+          id="stage-upload"
           aria-labelledby="section-a-heading"
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
         >
@@ -267,7 +289,7 @@ export default function WorksheetAssessmentPage() {
 
           <div className="mt-5 space-y-5">
             <FileUpload
-              selectedFile={selectedFile}
+              selectedFile={activeWorkflow.selectedFile}
               uploading={uploading}
               uploadProgress={uploadProgress}
               validationError={fileValidationError}
@@ -285,17 +307,23 @@ export default function WorksheetAssessmentPage() {
               />
             )}
 
-            {extractedWorksheet && (
+            {activeWorkflow.extractedWorksheet && (
               <>
-                <WorksheetPreview worksheet={extractedWorksheet} />
+                <WorksheetPreview worksheet={activeWorkflow.extractedWorksheet} />
                 <QuestionSelector
-                  worksheet={extractedWorksheet}
-                  selectedQuestionNumber={selectedQuestionNumber}
-                  useManualQuestion={useManualQuestion}
-                  manualQuestionText={manualQuestionText}
-                  onSelectQuestionNumber={setSelectedQuestionNumber}
-                  onToggleManualQuestion={setUseManualQuestion}
-                  onChangeManualQuestion={setManualQuestionText}
+                  worksheet={activeWorkflow.extractedWorksheet}
+                  selectedQuestionNumber={activeWorkflow.selectedQuestionNumber}
+                  useManualQuestion={activeWorkflow.useManualQuestion}
+                  manualQuestionText={activeWorkflow.manualQuestionText}
+                  onSelectQuestionNumber={(num) =>
+                    patchActiveWorkflow({ selectedQuestionNumber: num })
+                  }
+                  onToggleManualQuestion={(useManual) =>
+                    patchActiveWorkflow({ useManualQuestion: useManual })
+                  }
+                  onChangeManualQuestion={(text) =>
+                    patchActiveWorkflow({ manualQuestionText: text })
+                  }
                 />
               </>
             )}
@@ -337,9 +365,9 @@ export default function WorksheetAssessmentPage() {
               id="learning-objective-input"
               type="text"
               maxLength={500}
-              value={learningObjective}
+              value={activeWorkflow.learningObjective}
               onChange={(event) => {
-                setLearningObjective(event.target.value);
+                patchActiveWorkflow({ learningObjective: event.target.value });
                 if (objectiveError) setObjectiveError(null);
               }}
               placeholder="e.g., Explain how sunlight provides energy for glucose production in photosynthesis."
@@ -378,9 +406,9 @@ export default function WorksheetAssessmentPage() {
 
           <div className="mt-5">
             <RubricEditor
-              criteria={rubricDrafts}
+              criteria={activeWorkflow.rubricDrafts}
               onChange={(updated) => {
-                setRubricDrafts(updated);
+                patchActiveWorkflow({ rubricDrafts: updated });
                 if (rubricError) setRubricError(null);
               }}
               validationError={rubricError}
@@ -413,9 +441,9 @@ export default function WorksheetAssessmentPage() {
 
           <div className="mt-5">
             <StudentAnswerInput
-              value={studentAnswer}
+              value={activeWorkflow.studentAnswer}
               onChange={(val) => {
-                setStudentAnswer(val);
+                patchActiveWorkflow({ studentAnswer: val });
                 if (answerError) setAnswerError(null);
               }}
               validationError={answerError}
@@ -425,6 +453,7 @@ export default function WorksheetAssessmentPage() {
 
         {/* Section E — Submit Assessment */}
         <section
+          id="stage-assessment"
           aria-labelledby="section-e-heading"
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
         >
@@ -478,12 +507,66 @@ export default function WorksheetAssessmentPage() {
         </section>
       </form>
 
-      {/* Assessment Results */}
+      {/* Connected Downstream Workflow Stages */}
       {analysisResult && (
-        <AssessmentResultCard
-          result={analysisResult}
-          submittedRubric={submittedRubric}
-        />
+        <>
+          <AssessmentResultCard
+            result={analysisResult}
+            submittedRubric={submittedRubric}
+          />
+
+          <BarrierWorkflowSection
+            analysisResult={analysisResult}
+            submittedRubric={submittedRubric}
+            originalStudentAnswer={submittedStudentAnswer}
+            onBarrierResultSaved={(barrierRes) => {
+              if (currentRecordId) {
+                updateRecordBarrier(currentRecordId, barrierRes);
+              }
+            }}
+            onTeacherDecisionSaved={(decision) => {
+              if (currentRecordId) {
+                updateRecordDecision(currentRecordId, decision);
+              }
+            }}
+          />
+
+          <InterventionWorkflowSection
+            analysisResult={analysisResult}
+            submittedRubric={submittedRubric}
+            originalStudentAnswer={submittedStudentAnswer}
+            barrierResult={activeWorkflow.barrierResult}
+            teacherNotes={activeWorkflow.barrierDecision?.notes}
+            onRecommendationSaved={(rec) => {
+              if (currentRecordId) {
+                updateRecordIntervention(currentRecordId, rec);
+              }
+            }}
+            onReassessmentSaved={(res) => {
+              if (currentRecordId) {
+                updateRecordReassessment(currentRecordId, res);
+              }
+            }}
+            onReviewSaved={(rev) => {
+              if (currentRecordId) {
+                updateRecordInterventionReview(currentRecordId, rev);
+              }
+            }}
+          />
+
+          {activeWorkflow.interventionRecommendation && (
+            <FinalTeacherReviewCard
+              key={`final-${currentRecordId ?? "active"}-${activeWorkflow.reassessmentResult ? "reassessed" : "pending"}`}
+              workflow={activeWorkflow}
+              onSaveFinalReview={(finalReview) => {
+                patchActiveWorkflow({ finalReview });
+                if (currentRecordId) {
+                  updateRecordFinalReview(currentRecordId, finalReview);
+                }
+              }}
+            />
+          )}
+        </>
       )}
     </div>
   );

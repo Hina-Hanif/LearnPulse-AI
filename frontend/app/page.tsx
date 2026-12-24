@@ -4,27 +4,61 @@ import { OverviewCards } from "@/components/OverviewCards";
 const WORKFLOW_STEPS = [
   {
     step: "1",
-    title: "Upload Worksheet PDF",
+    title: "Upload Worksheet & Assess",
     detail:
-      "Extract page text and detect numbered questions in memory—uploaded files are never saved permanently.",
+      "Extract PDF worksheet questions in memory, align your learning objective and rubric, and score the student's original response with verbatim evidence.",
   },
   {
     step: "2",
-    title: "Define Objective & Rubric",
+    title: "Test Alternative Format",
     detail:
-      "Specify the learning objective and one or more weighted rubric criteria that define conceptual mastery.",
+      "Generate an equivalent alternative-format question preserving rigor, enter the student's second attempt, and run four-way barrier analysis (or skip if not needed).",
   },
   {
     step: "3",
-    title: "Enter Student Answer",
+    title: "Deliver Targeted Intervention",
     detail:
-      "Paste an anonymized student response without names or personal identifying information.",
+      "Generate simple learning guidance, a recommended activity, and exactly three progressive practice questions with teacher-only answer reveal.",
   },
   {
     step: "4",
-    title: "Review Evidence-Based Evaluation",
+    title: "Reassess & Sign Off",
     detail:
-      "Inspect rubric scores, demonstrated and missing concepts, and verbatim quotes from the student's work.",
+      "Compare new practice answers against the original rubric and record your final teacher review in temporary session state.",
+  },
+];
+
+const BARRIER_CLASSIFICATIONS = [
+  {
+    code: "concept_gap",
+    title: "Concept Gap",
+    badgeClasses:
+      "bg-indigo-50 text-indigo-800 ring-1 ring-inset ring-indigo-200",
+    description:
+      "Both original and alternative responses point toward the same missing concept or misconception.",
+  },
+  {
+    code: "possible_format_barrier",
+    title: "Possible Format Barrier",
+    badgeClasses: "bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-200",
+    description:
+      "Understanding appears clearer in the alternative format, suggesting presentation or wording may have obstructed expression (never treated as proof).",
+  },
+  {
+    code: "both",
+    title: "Both",
+    badgeClasses:
+      "bg-violet-50 text-violet-800 ring-1 ring-inset ring-violet-200",
+    description:
+      "Partial improvement appears in the alternative format while meaningful conceptual gaps still remain.",
+  },
+  {
+    code: "unclear_teacher_review_required",
+    title: "Unclear — Teacher Review Required",
+    badgeClasses:
+      "bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-300",
+    description:
+      "Questions are not confidently comparable, evidence is brief, or results conflict—explicitly routed to teacher judgment.",
   },
 ];
 
@@ -42,9 +76,10 @@ export default function OverviewPage() {
               A wrong answer doesn&apos;t always mean a student doesn&apos;t know.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-              LearnPulse AI helps teachers analyze student worksheet responses
-              against approved rubrics with transparent verbatim evidence,
-              laying the foundation for barrier-aware misconception analysis.
+              LearnPulse AI helps teachers distinguish between conceptual gaps
+              and possible presentation or format barriers using rubric-grounded
+              evidence, equivalent alternative questions, targeted practice, and
+              teacher-controlled review.
             </p>
           </div>
 
@@ -81,7 +116,8 @@ export default function OverviewPage() {
         <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs leading-relaxed text-amber-900 sm:text-sm">
           <strong className="font-semibold">Educational support only:</strong>{" "}
           LearnPulse AI does not diagnose learning disabilities or medical
-          conditions. All evaluations are intended to inform teacher review.
+          conditions. All classifications represent possible evidence subject to
+          teacher review, and session data clears on page refresh.
         </div>
       </section>
 
@@ -95,7 +131,7 @@ export default function OverviewPage() {
             id="workflow-heading"
             className="text-base font-semibold text-slate-900"
           >
-            Worksheet Assessment Workflow
+            End-to-End Teacher Workflow
           </h2>
           <p className="text-xs text-slate-500">
             Session-only state · No student database
@@ -120,6 +156,47 @@ export default function OverviewPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Four Barrier-Aware Classifications */}
+      <section
+        aria-labelledby="classifications-heading"
+        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2
+            id="classifications-heading"
+            className="text-base font-semibold text-slate-900"
+          >
+            Four Barrier-Aware Classifications
+          </h2>
+          <p className="text-xs text-slate-500">
+            Evidence-grounded hypotheses · Teacher remains final decision-maker
+          </p>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {BARRIER_CLASSIFICATIONS.map((item) => (
+            <div
+              key={item.code}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.badgeClasses}`}
+                >
+                  {item.title}
+                </span>
+                <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 ring-1 ring-slate-200">
+                  {item.code}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Three stat-free feature cards */}

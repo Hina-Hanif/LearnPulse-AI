@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from schemas.assessment import AssessmentResult, RubricCriterion, StudentAnswer
 from schemas.barrier import AlternativeQuestion, BarrierAnalysisResult
@@ -28,6 +28,23 @@ class OrchestratorAnalyzeRequest(BaseModel):
     target_format: BarrierFormat = Field(default=BarrierFormat.SIMPLIFIED_WORDING)
     alternative_question: AlternativeQuestion | None = None
     alternative_answer: StudentAnswer | None = None
+    skip_barrier_analysis: bool = Field(
+        default=False,
+        description="When true, skips BarrierAnalysisAgent and runs InterventionAgent using assessment evidence only.",
+    )
+    teacher_notes: str | None = Field(
+        default=None,
+        max_length=1500,
+        description="Optional teacher notes forwarded to the Intervention Agent.",
+    )
+
+    @field_validator("question", "learning_objective")
+    @classmethod
+    def require_non_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be blank")
+        return cleaned
 
 
 class LearningPulseReport(BaseModel):

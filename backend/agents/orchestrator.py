@@ -6,7 +6,7 @@ from agents.assessment_agent import AssessmentAgent
 from agents.barrier_agent import BarrierAnalysisAgent
 from agents.intervention_agent import InterventionAgent
 from schemas.assessment import AssessmentRequest
-from schemas.barrier import BarrierAnalysisRequest
+from schemas.barrier import BarrierAnalysisRequest, BarrierAnalysisResult
 from schemas.common import (
     NON_DIAGNOSTIC_DISCLAIMER,
     AnalysisStatus,
@@ -74,47 +74,65 @@ class LearnPulseOrchestrator:
         )
         assessment_result = await self._assessment_agent.run(assessment_request)
 
-        # Step 2: Barrier Analysis Agent (only classifies when both responses exist).
-        barrier_request = BarrierAnalysisRequest(
-            original_question=payload.question,
-            learning_objective=payload.learning_objective,
-            rubric=payload.rubric,
-            original_answer=payload.original_answer,
-            target_format=payload.target_format,
-            alternative_question=payload.alternative_question,
-            alternative_answer=payload.alternative_answer,
-        )
-        barrier_result = await self._barrier_agent.run(barrier_request)
-
-        if barrier_result.status == AnalysisStatus.PENDING_ALTERNATIVE_RESPONSE:
+        # Step 2: Optional Barrier Analysis Agent (only classifies when both responses exist).
+        barrier_result: BarrierAnalysisResult | None = None
+        if payload.skip_barrier_analysis:
             warnings.append(
-                "Alternative-format student response was not provided; barrier "
-                "classification remains 'Unclear — Teacher Review Required' until "
-                "a second attempt is submitted."
+                "Barrier analysis was skipped. Intervention recommendations are based "
+                "on the original rubric assessment evidence only."
             )
-        elif barrier_result.status == AnalysisStatus.UNCLEAR_INSUFFICIENT_EVIDENCE:
-            warnings.append(
-                "Available student evidence was insufficient for a reliable "
-                "cross-format classification."
+        else:
+            barrier_request = BarrierAnalysisRequest(
+                original_question=payload.question,
+                learning_objective=payload.learning_objective,
+                rubric=payload.rubric,
+                original_answer=payload.original_answer,
+                target_format=payload.target_format,
+                alternative_question=payload.alternative_question,
+                alternative_answer=payload.alternative_answer,
             )
+            barrier_result = await self._barrier_agent.run(barrier_request)
 
-        # Step 3: Intervention Agent using available assessment and barrier results.
+            if barrier_result.status == AnalysisStatus.PENDING_ALTERNATIVE_RESPONSE:
+                warnings.append(
+                    "Alternative-format student response was not provided; barrier "
+                    "classification remains 'Unclear — Teacher Review Required' until "
+                    "a second attempt is submitted."
+                )
+            elif barrier_result.status == AnalysisStatus.UNCLEAR_INSUFFICIENT_EVIDENCE:
+                warnings.append(
+                    "Available student evidence was insufficient for a reliable "
+                    "cross-format classification."
+                )
+
+        # Step 3: Intervention Agent using full available assessment & barrier context.
         intervention_request = InterventionRequest(
             learning_objective=payload.learning_objective,
             assessment_result=assessment_result,
             barrier_analysis=barrier_result,
+            original_question=payload.question,
+            rubric=payload.rubric,
+            original_student_answer=payload.original_answer.response_text,
+            teacher_notes=payload.teacher_notes,
         )
         intervention_result = await self._intervention_agent.run(intervention_request)
 
-        final_classification = barrier_result.classification
-        overall_status = (
-            AnalysisStatus.COMPLETED
-            if barrier_result.status == AnalysisStatus.COMPLETED
-            else barrier_result.status
-        )
+        if barrier_result is None:
+            final_classification = ClassificationOutcome.UNCLEAR_TEACHER_REVIEW
+            overall_status = AnalysisStatus.COMPLETED
+            barrier_review_required = True
+        else:
+            final_classification = barrier_result.classification
+            overall_status = (
+                AnalysisStatus.COMPLETED
+                if barrier_result.status == AnalysisStatus.COMPLETED
+                else barrier_result.status
+            )
+            barrier_review_required = barrier_result.teacher_review_required
+
         teacher_review_required = (
             assessment_result.teacher_review_required
-            or barrier_result.teacher_review_required
+            or barrier_review_required
             or final_classification == ClassificationOutcome.UNCLEAR_TEACHER_REVIEW
         )
 

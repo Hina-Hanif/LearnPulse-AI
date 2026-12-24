@@ -4,9 +4,17 @@
  */
 
 import type {
+  AlternativeQuestionGenerateRequest,
+  AlternativeQuestionResponse,
+  BarrierComparisonRequest,
+  BarrierComparisonResponse,
   ConfigStatusResponse,
   ErrorResponse,
   HealthResponse,
+  InterventionRecommendation,
+  InterventionRequest,
+  ReassessmentRequest,
+  ReassessmentResult,
   WorksheetAnalysisResponse,
   WorksheetAnalyzePayload,
   WorksheetUploadResponse,
@@ -43,7 +51,10 @@ function parseErrorPayload(raw: unknown): ErrorResponse | null {
     return null;
   }
   const candidate = raw as Partial<ErrorResponse> & { detail?: unknown };
-  if (typeof candidate.error_code === "string" && typeof candidate.message === "string") {
+  if (
+    typeof candidate.error_code === "string" &&
+    typeof candidate.message === "string"
+  ) {
     return {
       error_code: candidate.error_code,
       message: candidate.message,
@@ -54,6 +65,20 @@ function parseErrorPayload(raw: unknown): ErrorResponse | null {
     return {
       error_code: "VALIDATION_ERROR",
       message: candidate.detail,
+      details: null,
+    };
+  }
+  if (Array.isArray(candidate.detail) && candidate.detail.length > 0) {
+    const first = candidate.detail[0] as { msg?: string; loc?: unknown[] };
+    const field =
+      Array.isArray(first?.loc) && first.loc.length > 0
+        ? String(first.loc[first.loc.length - 1])
+        : "request";
+    return {
+      error_code: "VALIDATION_ERROR",
+      message: first?.msg
+        ? `Invalid ${field}: ${first.msg}`
+        : "One or more request fields failed validation.",
       details: null,
     };
   }
@@ -70,7 +95,7 @@ export function formatApiErrorMessage(err: unknown): {
       return {
         title: "Gemini API key not configured on backend",
         message:
-          "The LearnPulse AI backend is running, but GEMINI_API_KEY is not set in backend/.env. Configure the key on the backend server and restart it to run AI rubric evaluations.",
+          "The LearnPulse AI backend is running, but GEMINI_API_KEY is not set in backend/.env. Configure a valid Gemini API key on the backend server and restart it to run AI features.",
         code: err.errorCode,
       };
     }
@@ -116,7 +141,6 @@ export async function apiRequest<T>(
   if (!headers.has("Accept")) {
     headers.set("Accept", "application/json");
   }
-  // Never manually override Content-Type when sending FormData so the browser sets the boundary.
   if (isFormData && headers.has("Content-Type")) {
     headers.delete("Content-Type");
   }
@@ -172,7 +196,6 @@ export function uploadWorksheet(
   const formData = new FormData();
   formData.append("file", file);
 
-  // Use XMLHttpRequest when progress reporting is requested so teachers see real upload progress.
   if (typeof XMLHttpRequest !== "undefined" && onProgress) {
     return new Promise<WorksheetUploadResponse>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -182,7 +205,9 @@ export function uploadWorksheet(
 
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable && event.total > 0) {
-          onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+          onProgress(
+            Math.min(100, Math.round((event.loaded / event.total) * 100))
+          );
         }
       };
 
@@ -205,7 +230,8 @@ export function uploadWorksheet(
           new ApiClientError(
             xhr.status,
             parsed?.error_code ?? "HTTP_ERROR",
-            parsed?.message ?? `Worksheet upload failed with status ${xhr.status}.`,
+            parsed?.message ??
+              `Worksheet upload failed with status ${xhr.status}.`,
             parsed?.details ?? null
           )
         );
@@ -255,5 +281,48 @@ export async function analyzeWorksheet(
   return apiRequest<WorksheetAnalysisResponse>("/api/worksheet/analyze", {
     method: "POST",
     body: formData,
+  });
+}
+
+export async function generateAlternativeQuestion(
+  payload: AlternativeQuestionGenerateRequest
+): Promise<AlternativeQuestionResponse> {
+  return apiRequest<AlternativeQuestionResponse>(
+    "/api/barrier/generate-alternative",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function compareBarrierResponses(
+  payload: BarrierComparisonRequest
+): Promise<BarrierComparisonResponse> {
+  return apiRequest<BarrierComparisonResponse>("/api/barrier/compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function recommendIntervention(
+  payload: InterventionRequest
+): Promise<InterventionRecommendation> {
+  return apiRequest<InterventionRecommendation>("/api/intervention/recommend", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function reassessLearningProgress(
+  payload: ReassessmentRequest
+): Promise<ReassessmentResult> {
+  return apiRequest<ReassessmentResult>("/api/intervention/reassess", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
 }

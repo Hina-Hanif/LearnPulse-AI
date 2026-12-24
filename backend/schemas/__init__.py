@@ -8,9 +8,18 @@ from schemas.assessment import (
     StudentAnswer,
 )
 from schemas.barrier import (
+    AlternativeFormatType,
     AlternativeQuestion,
+    AlternativeQuestionGenerateRequest,
+    AlternativeQuestionResponse,
     BarrierAnalysisRequest,
     BarrierAnalysisResult,
+    BarrierClassificationCode,
+    BarrierComparisonRequest,
+    BarrierComparisonResponse,
+    RubricComparisonItem,
+    to_classification_code,
+    to_classification_outcome,
 )
 from schemas.common import (
     NON_DIAGNOSTIC_DISCLAIMER,
@@ -24,7 +33,15 @@ from schemas.common import (
     TeacherReviewStatus,
     VerdictType,
 )
-from schemas.intervention import InterventionRecommendation, InterventionRequest
+from schemas.intervention import (
+    ImprovementStatus,
+    InterventionRecommendation,
+    InterventionRequest,
+    PracticeQuestion,
+    ReassessmentRequest,
+    ReassessmentResult,
+    StudentPracticeAnswer,
+)
 from schemas.report import LearningPulseReport, OrchestratorAnalyzeRequest
 from schemas.worksheet import (
     ExtractedWorksheet,
@@ -37,12 +54,18 @@ from schemas.worksheet import (
 )
 
 __all__ = [
+    "AlternativeFormatType",
     "AlternativeQuestion",
+    "AlternativeQuestionGenerateRequest",
+    "AlternativeQuestionResponse",
     "AnalysisStatus",
     "AssessmentRequest",
     "AssessmentResult",
     "BarrierAnalysisRequest",
     "BarrierAnalysisResult",
+    "BarrierClassificationCode",
+    "BarrierComparisonRequest",
+    "BarrierComparisonResponse",
     "BarrierFormat",
     "ClassificationOutcome",
     "ConfidenceLevel",
@@ -52,13 +75,19 @@ __all__ = [
     "ExtractedWorksheet",
     "ExtractionStatus",
     "HealthResponse",
+    "ImprovementStatus",
     "InterventionRecommendation",
     "InterventionRequest",
     "LearningPulseReport",
     "NON_DIAGNOSTIC_DISCLAIMER",
     "OrchestratorAnalyzeRequest",
+    "PracticeQuestion",
+    "ReassessmentRequest",
+    "ReassessmentResult",
+    "RubricComparisonItem",
     "RubricCriterion",
     "StudentAnswer",
+    "StudentPracticeAnswer",
     "TeacherReviewStatus",
     "VerdictType",
     "WorksheetAnalysisRequest",
@@ -66,4 +95,6 @@ __all__ = [
     "WorksheetPage",
     "WorksheetQuestion",
     "WorksheetUploadResponse",
+    "to_classification_code",
+    "to_classification_outcome",
 ]

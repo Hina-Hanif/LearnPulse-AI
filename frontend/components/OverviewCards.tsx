@@ -24,10 +24,10 @@ const FEATURE_CARDS: FeatureCard[] = [
   {
     number: "02",
     title: "Investigate possible format barriers",
-    status: "Planned next phase",
-    statusTone: "upcoming",
+    status: "Available now",
+    statusTone: "active",
     description:
-      "Prepare to distinguish whether a wrong answer stems from a conceptual gap or from reading load, language of instruction, or response format.",
+      "Generate equivalent alternative-format questions and compare both student responses to distinguish conceptual gaps from possible presentation barriers.",
     highlights: [
       "Preserves the teacher-approved learning objective",
       "Treats findings as possible evidence, never a diagnosis",
@@ -37,14 +37,14 @@ const FEATURE_CARDS: FeatureCard[] = [
   {
     number: "03",
     title: "Recommend targeted interventions",
-    status: "Planned next phase",
-    statusTone: "upcoming",
+    status: "Available now",
+    statusTone: "active",
     description:
-      "Match follow-up activities, targeted explanations, and reassessment checks to what actually blocked the student instead of repeating generic drills.",
+      "Generate personalized learning guidance, three targeted practice questions, and rubric-anchored reassessments matched to observed student evidence.",
     highlights: [
       "Anchored to the same learning objective",
-      "Suggests practical classroom next steps",
-      "Keeps final decisions in the teacher's hands",
+      "Reveals expected answers only for teacher review",
+      "Evaluates learning progress without fabricating gains",
     ],
   },
 ];

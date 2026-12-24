@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { formatClassificationLabel } from "@/components/BarrierAnalysisResultCard";
+import { formatImprovementStatusLabel } from "@/components/ReassessmentResultCard";
 import { useSessionRecords } from "@/components/SessionContext";
 
 export default function AssessmentHistoryPage() {
@@ -112,6 +114,58 @@ export default function AssessmentHistoryPage() {
                   <p className="mt-3 border-t border-slate-100 pt-3 text-sm text-slate-700">
                     {assessment.summary}
                   </p>
+
+                  {(entry.barrierComparison ||
+                    entry.teacherDecision ||
+                    entry.reassessmentResult ||
+                    entry.interventionReview ||
+                    entry.finalReview) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs">
+                      {entry.barrierComparison && (
+                        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-200">
+                          Barrier Analysis:{" "}
+                          {formatClassificationLabel(
+                            entry.barrierComparison.classification
+                          )}{" "}
+                          ({entry.barrierComparison.confidence_score}%)
+                        </span>
+                      )}
+                      {entry.teacherDecision && (
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                          {entry.teacherDecision.reviewed
+                            ? "Teacher Reviewed"
+                            : "Teacher Decision Saved"}
+                          {entry.teacherDecision.furtherAssessmentRequired
+                            ? " · Follow-up Flagged"
+                            : ""}
+                        </span>
+                      )}
+                      {entry.reassessmentResult && (
+                        <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-800 ring-1 ring-inset ring-teal-200">
+                          Reassessment:{" "}
+                          {formatImprovementStatusLabel(
+                            entry.reassessmentResult.improvement_status
+                          )}{" "}
+                          ({entry.reassessmentResult.reassessment_score}/
+                          {entry.reassessmentResult.reassessment_max_score})
+                        </span>
+                      )}
+                      {entry.interventionReview && (
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">
+                          {entry.interventionReview.reviewed
+                            ? "Intervention Reviewed"
+                            : "Intervention Notes Saved"}
+                        </span>
+                      )}
+                      {entry.finalReview && (
+                        <span className="rounded-full bg-slate-900 px-2.5 py-0.5 font-semibold text-white">
+                          {entry.finalReview.workflowReviewed
+                            ? "Complete Workflow Reviewed"
+                            : "Final Notes Saved"}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </article>
               );
             })}
