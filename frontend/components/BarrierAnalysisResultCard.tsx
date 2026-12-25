@@ -1,245 +1,202 @@
 "use client";
 
+import { ScoreRing } from "@/components/ScoreRing";
+import { getVerdictMeta, VerdictBadge } from "@/components/VerdictBadge";
 import type {
   BarrierClassificationCode,
   BarrierComparisonResponse,
 } from "@/lib/types";
 
-interface ClassificationStyle {
-  label: string;
-  badgeClasses: string;
-  borderClasses: string;
-  barClasses: string;
-}
-
-const CLASSIFICATION_STYLES: Record<
-  BarrierClassificationCode,
-  ClassificationStyle
-> = {
-  concept_gap: {
-    label: "Concept Gap",
-    badgeClasses:
-      "bg-indigo-50 text-indigo-800 ring-1 ring-inset ring-indigo-200",
-    borderClasses: "border-indigo-200",
-    barClasses: "bg-indigo-600",
-  },
-  possible_format_barrier: {
-    label: "Possible Format Barrier",
-    badgeClasses: "bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-200",
-    borderClasses: "border-teal-200",
-    barClasses: "bg-teal-600",
-  },
-  both: {
-    label: "Both (Concept Gap & Possible Format Barrier)",
-    badgeClasses:
-      "bg-violet-50 text-violet-800 ring-1 ring-inset ring-violet-200",
-    borderClasses: "border-violet-200",
-    barClasses: "bg-violet-600",
-  },
-  unclear_teacher_review_required: {
-    label: "Unclear — Teacher Review Required",
-    badgeClasses:
-      "bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-300",
-    borderClasses: "border-amber-300",
-    barClasses: "bg-amber-500",
-  },
-};
-
 export function formatClassificationLabel(
   code: BarrierClassificationCode
 ): string {
-  return CLASSIFICATION_STYLES[code].label;
+  return getVerdictMeta(code).label;
 }
 
-interface BarrierAnalysisResultCardProps {
-  result: BarrierComparisonResponse;
-}
+const RING_TONE_MAP: Record<
+  BarrierClassificationCode,
+  "green" | "concept" | "both" | "unclear"
+> = {
+  concept_gap: "concept",
+  possible_format_barrier: "green",
+  both: "both",
+  unclear_teacher_review_required: "unclear",
+};
 
 export function BarrierAnalysisResultCard({
   result,
-}: BarrierAnalysisResultCardProps) {
-  const style = CLASSIFICATION_STYLES[result.classification];
+}: {
+  result: BarrierComparisonResponse;
+}) {
+  const meta = getVerdictMeta(result.classification);
 
   return (
     <div
-      className={`space-y-6 rounded-xl border ${style.borderClasses} bg-white p-5 sm:p-6`}
+      className="lp-paper-sheet overflow-hidden"
       aria-labelledby="barrier-result-heading"
     >
-      {/* Header & Confidence */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start">
-        <div className="space-y-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-            Step 3 of 4 · Barrier Analysis Result
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3
-              id="barrier-result-heading"
-              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-bold ${style.badgeClasses}`}
-            >
-              {style.label}
-            </h3>
-            <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
-              {result.classification}
+      <div
+        className="h-1.5 w-full"
+        style={{ backgroundColor: meta.hex }}
+        aria-hidden="true"
+      />
+
+      <div className="space-y-7 p-6 sm:p-8">
+        {/* Stamp Verdict & Evidence Confidence Ring */}
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E9E0CB] pb-6 sm:flex-row sm:items-center">
+          <div className="max-w-2xl space-y-3">
+            <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
+              Barrier Analysis Result
             </span>
-            {!result.questions_comparable && (
-              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
-                Comparability Flagged
-              </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div id="barrier-result-heading">
+                <VerdictBadge
+                  classification={result.classification}
+                  variant="stamp"
+                  animated
+                />
+              </div>
+              {!result.questions_comparable && (
+                <span className="rounded-full border border-[#B3322B]/35 bg-[#FBF1F0] px-3 py-1 text-[12px] font-semibold text-[#B3322B]">
+                  Comparability Flagged
+                </span>
+              )}
+            </div>
+            <p className="text-[16px] leading-[1.65] text-[#15231D]">
+              {result.short_explanation}
+            </p>
+          </div>
+
+          <div className="shrink-0 self-start text-center sm:self-center">
+            <ScoreRing
+              score={result.confidence_score}
+              maxScore={100}
+              asPercent
+              label="Evidence Clarity"
+              tone={RING_TONE_MAP[result.classification]}
+            />
+            <p className="mt-1 max-w-[140px] text-[11px] text-[#55655C]">
+              Not diagnostic proof
+            </p>
+          </div>
+        </div>
+
+        {/* Side-by-side Evidence */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-[16px] border border-[#E9E0CB] bg-[#FAF6EC] p-5">
+            <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
+              Original Answer Evidence
+            </h4>
+            {result.original_answer_evidence.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {result.original_answer_evidence.map((item, idx) => (
+                  <li
+                    key={`orig-${idx}`}
+                    className="rounded-[12px] border border-[#E9E0CB] bg-[#FFFDF8] px-3.5 py-2.5 text-[14px] leading-relaxed text-[#15231D]"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[14px] text-[#55655C]">
+                No specific evidence statements returned for the original answer.
+              </p>
             )}
           </div>
-          <p className="text-sm leading-relaxed text-slate-700">
-            {result.short_explanation}
-          </p>
-        </div>
 
-        <div className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:min-w-[175px]">
-          <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Evidence Confidence
-          </span>
-          <span className="mt-1 block text-2xl font-bold text-slate-900">
-            {result.confidence_score}%
-          </span>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-            <div
-              className={`h-full rounded-full ${style.barClasses}`}
-              style={{
-                width: `${Math.max(0, Math.min(100, result.confidence_score))}%`,
-              }}
-            />
-          </div>
-          <span className="mt-1.5 block text-[11px] text-slate-500">
-            Evidence clarity only — not diagnostic proof
-          </span>
-        </div>
-      </div>
-
-      {/* Side-by-side Evidence */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Original Answer Evidence
-          </h4>
-          {result.original_answer_evidence.length > 0 ? (
-            <ul className="mt-2.5 space-y-2 text-sm text-slate-800">
-              {result.original_answer_evidence.map((item, idx) => (
-                <li
-                  key={`orig-${idx}`}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-xs text-slate-500">
-              No specific evidence statements returned for the original answer.
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Alternative Answer Evidence
-          </h4>
-          {result.alternative_answer_evidence.length > 0 ? (
-            <ul className="mt-2.5 space-y-2 text-sm text-slate-800">
-              {result.alternative_answer_evidence.map((item, idx) => (
-                <li
-                  key={`alt-${idx}`}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-xs text-slate-500">
-              No specific evidence statements returned for the alternative
-              answer.
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Rubric Comparison Table */}
-      <div className="space-y-2.5">
-        <h4 className="text-sm font-semibold text-slate-900">
-          Rubric Comparison
-        </h4>
-        {result.rubric_comparison.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-4 py-2.5 font-semibold">Criterion</th>
-                  <th className="px-4 py-2.5 font-semibold">Original Answer</th>
-                  <th className="px-4 py-2.5 font-semibold">
-                    Alternative Answer
-                  </th>
-                  <th className="px-4 py-2.5 font-semibold">Comparison Note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white text-slate-700">
-                {result.rubric_comparison.map((row, idx) => (
-                  <tr key={`${row.criterion_id}-${idx}`}>
-                    <td className="px-4 py-2.5 font-semibold text-slate-900">
-                      {row.criterion_id}
-                    </td>
-                    <td className="px-4 py-2.5">{row.original_status}</td>
-                    <td className="px-4 py-2.5">{row.alternative_status}</td>
-                    <td className="px-4 py-2.5">{row.note}</td>
-                  </tr>
+          <div className="rounded-[16px] border border-[#1F6F5B]/30 bg-[#EEF5F2]/70 p-5">
+            <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
+              Alternative Answer Evidence
+            </h4>
+            {result.alternative_answer_evidence.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {result.alternative_answer_evidence.map((item, idx) => (
+                  <li
+                    key={`alt-${idx}`}
+                    className="rounded-[12px] border border-[#1F6F5B]/20 bg-[#FFFDF8] px-3.5 py-2.5 text-[14px] leading-relaxed text-[#15231D]"
+                  >
+                    {item}
+                  </li>
                 ))}
-              </tbody>
-            </table>
+              </ul>
+            ) : (
+              <p className="mt-2 text-[14px] text-[#55655C]">
+                No specific evidence statements returned for the alternative
+                answer.
+              </p>
+            )}
           </div>
-        ) : (
-          <p className="rounded-lg border border-dashed border-slate-300 p-3 text-xs text-slate-500">
-            No criterion-by-criterion comparison rows were returned.
-          </p>
-        )}
-      </div>
+        </div>
 
-      {/* Uncertainty Notes & Teacher Review Recommendation */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-            Uncertainty Notes & Limitations
+        {/* Rubric Comparison Table */}
+        <div className="space-y-3">
+          <h4 className="font-display text-[20px] font-medium text-[#15231D]">
+            Rubric Comparison
           </h4>
-          {result.uncertainty_notes.length > 0 ? (
-            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-amber-950">
-              {result.uncertainty_notes.map((note, idx) => (
-                <li key={`unc-${idx}`} className="flex items-start gap-2">
-                  <span
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600"
-                    aria-hidden="true"
-                  />
-                  <span>{note}</span>
-                </li>
-              ))}
-            </ul>
+          {result.rubric_comparison.length > 0 ? (
+            <div className="overflow-x-auto rounded-[14px] border border-[#E9E0CB]">
+              <table className="min-w-full divide-y divide-[#E9E0CB] text-left text-[14px]">
+                <thead className="bg-[#FAF6EC] text-[#55655C]">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Criterion</th>
+                    <th className="px-4 py-3 font-semibold">Original Answer</th>
+                    <th className="px-4 py-3 font-semibold">Alternative Answer</th>
+                    <th className="px-4 py-3 font-semibold">Note</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFE8D6] bg-[#FFFDF8] text-[#15231D]">
+                  {result.rubric_comparison.map((row, idx) => (
+                    <tr key={`${row.criterion_id}-${idx}`}>
+                      <td className="px-4 py-3 font-semibold">{row.criterion_id}</td>
+                      <td className="px-4 py-3">{row.original_status}</td>
+                      <td className="px-4 py-3">{row.alternative_status}</td>
+                      <td className="px-4 py-3 text-[#55655C]">{row.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
-            <p className="mt-2 text-xs text-amber-900">
-              Treat this classification as possible evidence subject to teacher
-              confirmation.
+            <p className="rounded-[12px] border border-dashed border-[#CFC3A6] p-4 text-[14px] text-[#55655C]">
+              No criterion-by-criterion comparison rows were returned.
             </p>
           )}
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
-            Teacher Review Recommendation
-          </h4>
-          <p className="mt-2 text-xs leading-relaxed text-indigo-950">
-            {result.teacher_review_recommendation}
-          </p>
-        </div>
-      </div>
+        {/* Uncertainty & Teacher Review */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-[16px] border border-[#7A4E00]/25 bg-[#FAF2E1]/80 p-5">
+            <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#7A4E00]">
+              Uncertainty Notes
+            </h4>
+            {result.uncertainty_notes.length > 0 ? (
+              <ul className="mt-2.5 space-y-1.5 text-[14px] leading-relaxed text-[#593900]">
+                {result.uncertainty_notes.map((note, idx) => (
+                  <li key={`unc-${idx}`}>• {note}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[14px] text-[#593900]">
+                Treat this signal as possible evidence subject to teacher review.
+              </p>
+            )}
+          </div>
 
-      {/* Mandatory Non-Diagnostic Disclaimer */}
-      <p className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-        {result.disclaimer}
-      </p>
+          <div className="rounded-[16px] border border-[#1F6F5B]/25 bg-[#EEF5F2]/80 p-5">
+            <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
+              Teacher Review Recommendation
+            </h4>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#15231D]">
+              {result.teacher_review_recommendation}
+            </p>
+          </div>
+        </div>
+
+        <p className="rounded-[12px] border border-[#E9E0CB] bg-[#FAF6EC] px-4 py-3 text-[13px] text-[#55655C]">
+          {result.disclaimer}
+        </p>
+      </div>
     </div>
   );
 }

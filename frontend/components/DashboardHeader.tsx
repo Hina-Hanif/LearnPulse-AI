@@ -2,56 +2,44 @@
 
 import { usePathname } from "next/navigation";
 
-interface PageMeta {
-  title: string;
-  description: string;
-}
-
-function getPageMeta(pathname: string): PageMeta {
+function getPageMeta(pathname: string) {
   if (pathname.startsWith("/assessment")) {
     return {
       title: "Worksheet Assessment",
-      description:
-        "Upload a worksheet PDF, define your learning objective and rubric, and evaluate a student answer.",
+      subtitle: "One focused step at a time, from upload to teacher sign-off.",
     };
   }
   if (pathname.startsWith("/history")) {
     return {
-      title: "Assessment History",
-      description:
-        "Temporary in-memory session record. Results are not persisted to a database.",
+      title: "Session History",
+      subtitle: "Temporary in-memory timeline — clears when you refresh.",
     };
   }
   if (pathname.startsWith("/settings")) {
     return {
-      title: "Settings & System Status",
-      description:
-        "Inspect live backend connectivity, Gemini readiness, and workspace architecture constraints.",
+      title: "Settings",
+      subtitle: "Live connection health, AI readiness, and privacy.",
     };
   }
-  return {
-    title: "Overview",
-    description:
-      "Barrier-aware educational assessment workspace designed to support teacher judgment.",
-  };
+  return { title: "Overview", subtitle: "" };
 }
 
-interface DashboardHeaderProps {
+export function DashboardHeader({
+  onOpenMobileMenu,
+}: {
   onOpenMobileMenu: () => void;
-}
-
-export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
+}) {
   const pathname = usePathname();
   const meta = getPageMeta(pathname);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 border-b border-[#E9E0CB] bg-[#FAF6EC]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:hidden"
+            className="inline-flex items-center justify-center rounded-full border border-[#E9E0CB] bg-[#FFFDF8] p-2 text-[#15231D] hover:bg-[#EFE8D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B] lg:hidden"
             aria-label="Open navigation menu"
           >
             <svg
@@ -62,47 +50,46 @@ export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
               strokeWidth={2}
               aria-hidden="true"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
             </svg>
           </button>
 
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
-              {meta.title}
-            </h1>
-            <p className="hidden truncate text-xs text-slate-500 sm:block sm:text-sm">
-              {meta.description}
-            </p>
-          </div>
+          <p className="truncate text-[14px] font-medium text-[#55655C]">
+            Teacher Desk <span className="mx-1.5 text-[#CFC3A6]">/</span>
+            <span className="font-semibold text-[#15231D]">{meta.title}</span>
+          </p>
         </div>
 
         <div
-          className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3"
-          title="Demo workspace — authentication is not enabled in this MVP"
+          className="flex shrink-0 items-center gap-2.5 rounded-full border border-[#E9E0CB] bg-[#FFFDF8] p-1 sm:py-1 sm:pl-1 sm:pr-3.5"
+          title="Demo workspace — session-only, no account required"
         >
           <span
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#183A2F] text-[11px] font-bold text-[#F4EFE0]"
             aria-hidden="true"
           >
             DT
           </span>
-          <div className="hidden text-left sm:block">
-            <span className="block text-xs font-semibold leading-tight text-slate-800">
-              Demo Teacher
-            </span>
-            <span className="block text-[10px] font-medium leading-tight text-slate-500">
-              Demo Profile · No Login
-            </span>
-          </div>
-          <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700 sm:hidden">
-            Demo
+          <span className="hidden text-[13px] font-semibold text-[#15231D] sm:inline">
+            Demo Teacher
           </span>
         </div>
       </div>
     </header>
+  );
+}
+
+export function PageTitleBanner() {
+  const pathname = usePathname();
+  const meta = getPageMeta(pathname);
+  return (
+    <div className="mb-8 border-b border-[#E9E0CB] pb-6">
+      <h1 className="font-display text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-[#15231D] sm:text-[44px]">
+        {meta.title}
+      </h1>
+      {meta.subtitle && (
+        <p className="mt-2 text-[16px] text-[#55655C]">{meta.subtitle}</p>
+      )}
+    </div>
   );
 }

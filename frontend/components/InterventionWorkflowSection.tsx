@@ -55,10 +55,7 @@ export function InterventionWorkflowSection({
 
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<UiError | null>(null);
-
-  const [reassessValidationError, setReassessValidationError] = useState<
-    string | null
-  >(null);
+  const [reassessValidationError, setReassessValidationError] = useState<string | null>(null);
   const [reassessing, setReassessing] = useState(false);
   const [reassessError, setReassessError] = useState<UiError | null>(null);
 
@@ -70,7 +67,6 @@ export function InterventionWorkflowSection({
     setGenerating(true);
     setGenerateError(null);
     setReassessError(null);
-
     try {
       const response = await recommendIntervention({
         learning_objective: assessment.learning_objective,
@@ -81,7 +77,6 @@ export function InterventionWorkflowSection({
         original_student_answer: originalStudentAnswer,
         teacher_notes: teacherNotes || null,
       });
-      // Only update session state after success so API failures never destroy prior results.
       patchActiveWorkflow({
         interventionRecommendation: response,
         practiceAnswers: { 1: "", 2: "", 3: "" },
@@ -98,7 +93,6 @@ export function InterventionWorkflowSection({
 
   const handleEvaluateProgress = async () => {
     if (reassessing || !recommendation) return;
-
     const answersList = recommendation.practice_questions
       .map((q) => ({
         question_number: q.question_number,
@@ -116,7 +110,6 @@ export function InterventionWorkflowSection({
     setReassessValidationError(null);
     setReassessError(null);
     setReassessing(true);
-
     try {
       const response = await reassessLearningProgress({
         learning_objective: assessment.learning_objective,
@@ -136,130 +129,82 @@ export function InterventionWorkflowSection({
     }
   };
 
-  const handleSaveReview = (review: InterventionTeacherReviewRecord) => {
-    patchActiveWorkflow({ interventionReview: review });
-    onReviewSaved?.(review);
-  };
-
   return (
     <section
       id="stage-intervention"
       aria-labelledby="intervention-workflow-heading"
-      className="space-y-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 shadow-sm sm:p-6"
+      className="space-y-6"
     >
-      <div className="border-b border-slate-200 pb-4">
-        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-          Stages 6–9 · Targeted Instructional Support &amp; Reassessment
+      <div className="border-b border-[#E9E0CB] pb-4">
+        <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
+          Targeted Support &amp; Reassessment
         </span>
         <h2
           id="intervention-workflow-heading"
-          className="mt-2 text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+          className="mt-1 font-display text-[30px] font-medium text-[#15231D]"
         >
           Personalized Learning &amp; Intervention
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Generate evidence-based learning guidance and three targeted practice
-          questions aligned to the learning objective, then reassess student
-          progress.
+        <p className="mt-1 text-[16px] text-[#55655C]">
+          Build evidence-based learning guidance and three practice questions
+          tied to the learning objective.
         </p>
       </div>
 
-      {/* Step 1 — Generate Learning Plan */}
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+      {/* Step 1 */}
+      <div className="lp-paper-sheet space-y-5 p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+            <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
               Step 1 of 5
             </span>
-            <h3 className="mt-0.5 text-base font-semibold text-slate-900">
+            <h3 className="mt-1 font-display text-[22px] font-medium text-[#15231D]">
               Generate Personalized Learning Plan
             </h3>
-            <p className="mt-1 text-xs text-slate-600">
-              Uses the rubric assessment summary and, when available, the
-              barrier analysis classification.
+            <p className="mt-1 text-[14px] text-[#55655C]">
+              Draws on the rubric evaluation and, if completed, the barrier
+              analysis.
             </p>
           </div>
-
           <button
             type="button"
             onClick={() => void handleGeneratePlan()}
             disabled={generating}
-            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="lp-btn-green shrink-0"
           >
-            {generating
-              ? "Generating Learning Plan..."
-              : "Generate Personalized Learning Plan"}
+            {generating ? "Generating..." : "Generate Personalized Learning Plan"}
           </button>
         </div>
 
-        {/* Context Summary */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
               Assessment Summary
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-800">
-              {assessment.summary}
-            </p>
-            <p className="mt-2 text-xs font-semibold text-slate-700">
+            <p className="mt-1.5 text-[14px] text-[#15231D]">{assessment.summary}</p>
+            <p className="lp-num mt-2 text-[13px] font-semibold text-[#15231D]">
               Original Score: {assessment.score} / {assessment.max_score}
             </p>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
               Barrier Analysis Status
             </p>
             {barrierResult ? (
-              <div className="mt-1.5 space-y-1">
-                <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-200">
+              <div className="mt-2 space-y-1.5">
+                <span className="inline-flex rounded-full border border-[#1F6F5B]/35 bg-[#EEF5F2] px-3 py-0.5 text-[12px] font-semibold text-[#1F6F5B]">
                   {formatClassificationLabel(barrierResult.classification)} (
                   {barrierResult.confidence_score}%)
                 </span>
-                <p className="text-xs text-slate-600">
+                <p className="text-[13px] text-[#55655C]">
                   {barrierResult.short_explanation}
                 </p>
               </div>
             ) : (
-              <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
-                Barrier analysis was not performed yet. Recommendations will be
-                generated using the original rubric assessment evidence only.
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-900">
-              Concepts Needing Improvement
-            </p>
-            {assessment.concepts_missing.length > 0 ? (
-              <ul className="mt-1.5 space-y-1 text-xs text-amber-950">
-                {assessment.concepts_missing.map((c, idx) => (
-                  <li key={`cm-${idx}`}>• {c}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-xs text-amber-900/80">
-                No specific missing concepts listed in initial assessment.
-              </p>
-            )}
-          </div>
-
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-900">
-              Concepts Already Demonstrated
-            </p>
-            {assessment.concepts_demonstrated.length > 0 ? (
-              <ul className="mt-1.5 space-y-1 text-xs text-emerald-950">
-                {assessment.concepts_demonstrated.map((c, idx) => (
-                  <li key={`cd-${idx}`}>• {c}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-xs text-emerald-900/80">
-                No demonstrated concepts recorded in initial assessment.
+              <p className="mt-2 text-[14px] text-[#593900]">
+                Barrier analysis skipped. Recommendations will rely on the
+                initial rubric evaluation.
               </p>
             )}
           </div>
@@ -267,8 +212,13 @@ export function InterventionWorkflowSection({
 
         {generating && (
           <LoadingState
-            title="Generating personalized learning guidance and three practice questions..."
-            description="Aligning explanations, activities, and reassessment prompts to observed student evidence."
+            title="Building personalized guidance and 3 practice questions..."
+            description="Aligning explanations and practice to observed student evidence."
+            stages={[
+              "Reviewing identified gaps",
+              "Drafting plain-language explanation",
+              "Writing 3 targeted practice items",
+            ]}
           />
         )}
 
@@ -282,7 +232,6 @@ export function InterventionWorkflowSection({
         )}
       </div>
 
-      {/* Steps 2, 3, 4, and 5 */}
       {recommendation && (
         <>
           <LearningGuidanceCard recommendation={recommendation} />
@@ -296,10 +245,7 @@ export function InterventionWorkflowSection({
               apiError={reassessError}
               onChangeAnswer={(num, val) => {
                 patchActiveWorkflow({
-                  practiceAnswers: {
-                    ...activeWorkflow.practiceAnswers,
-                    [num]: val,
-                  },
+                  practiceAnswers: { ...activeWorkflow.practiceAnswers, [num]: val },
                 });
                 if (reassessValidationError) setReassessValidationError(null);
               }}
@@ -314,7 +260,10 @@ export function InterventionWorkflowSection({
 
           <InterventionTeacherReviewPanel
             savedReview={activeWorkflow.interventionReview}
-            onSaveReview={handleSaveReview}
+            onSaveReview={(rev) => {
+              patchActiveWorkflow({ interventionReview: rev });
+              onReviewSaved?.(rev);
+            }}
           />
         </>
       )}

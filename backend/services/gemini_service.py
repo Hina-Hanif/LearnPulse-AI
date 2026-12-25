@@ -16,6 +16,26 @@ from config import Settings, get_settings
 T = TypeVar("T", bound=BaseModel)
 
 _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+_UNSUPPORTED_SCHEMA_KEYS = frozenset(
+    {"exclusiveMinimum", "exclusiveMaximum", "additionalProperties", "$schema"}
+)
+
+
+def sanitize_response_schema(schema: Any) -> Any:
+    """Recursively strip JSON Schema keys unsupported by google-genai's Schema model.
+
+    Full Pydantic validation (including gt/lt bounds and model validators) is still
+    enforced strictly when parsing the model response.
+    """
+    if isinstance(schema, dict):
+        return {
+            key: sanitize_response_schema(value)
+            for key, value in schema.items()
+            if key not in _UNSUPPORTED_SCHEMA_KEYS
+        }
+    if isinstance(schema, list):
+        return [sanitize_response_schema(item) for item in schema]
+    return schema
 
 
 class GeminiServiceError(Exception):
@@ -180,7 +200,9 @@ class GeminiService:
             system_instruction=system_instruction,
             temperature=temp,
             response_mime_type="application/json",
-            response_schema=response_schema,
+            response_schema=sanitize_response_schema(
+                response_schema.model_json_schema()
+            ),
         )
 
         def _invoke() -> Any:

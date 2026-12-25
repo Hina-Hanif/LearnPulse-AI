@@ -27,6 +27,12 @@ _ALLOWED_CONTENT_TYPES = {
     "binary/octet-stream",
 }
 
+# Detects common worksheet footer headings that should end the last question.
+_TEACHER_NOTE_RE = re.compile(
+    r"^\s*teacher(?:'s|s)?\s+notes?\b",
+    re.IGNORECASE,
+)
+
 # Detects common worksheet question headers at the start of a line:
 #   - "Question 1:", "Question 2.", "Question 3)"
 #   - "Q1.", "Q1:", "Q1)", "Q.1", "Q 1:", "Q1 "
@@ -209,6 +215,12 @@ def segment_questions(
             current_label = match.group("label").strip()
             current_page = page_num
             current_lines = [line.strip()]
+        elif current_number is not None and _TEACHER_NOTE_RE.match(line):
+            _flush_current()
+            current_number = None
+            current_label = None
+            current_page = None
+            current_lines = []
         else:
             if current_number is None:
                 if line.strip():

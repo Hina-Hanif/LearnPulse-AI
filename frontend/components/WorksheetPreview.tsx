@@ -3,55 +3,27 @@
 import { useState } from "react";
 import type { WorksheetUploadResponse } from "@/lib/types";
 
-interface WorksheetPreviewProps {
-  worksheet: WorksheetUploadResponse;
-}
+export function WorksheetPreview({ worksheet }: { worksheet: WorksheetUploadResponse }) {
+  const [expanded, setExpanded] = useState<boolean>(worksheet.questions.length === 0);
 
-export function WorksheetPreview({ worksheet }: WorksheetPreviewProps) {
-  const [expanded, setExpanded] = useState<boolean>(
-    worksheet.questions.length === 0
-  );
-
-  const statusBadge = (() => {
-    if (worksheet.extraction_status === "success") {
-      return {
-        label: "Extracted Successfully",
-        classes:
-          "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200",
-      };
-    }
-    if (worksheet.extraction_status === "needs_teacher_review") {
-      return {
-        label: "Teacher Review Recommended",
-        classes:
-          "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200",
-      };
-    }
-    return {
-      label: "No Extractable Text (OCR Unsupported)",
-      classes: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200",
-    };
-  })();
+  const badge =
+    worksheet.extraction_status === "success"
+      ? { label: "Extracted Successfully", cls: "border-[#1F6F5B]/35 bg-[#EEF5F2] text-[#1F6F5B]" }
+      : worksheet.extraction_status === "needs_teacher_review"
+        ? { label: "Teacher Review Recommended", cls: "border-[#7A4E00]/35 bg-[#FAF2E1] text-[#7A4E00]" }
+        : { label: "No Extractable Text (OCR Unsupported)", cls: "border-[#B3322B]/35 bg-[#FBF1F0] text-[#B3322B]" };
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge.classes}`}
-          >
-            {statusBadge.label}
+    <div className="space-y-4 rounded-[18px] border border-[#E9E0CB] bg-[#FAF6EC] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className={`inline-flex items-center rounded-full border px-3 py-0.5 text-[12px] font-semibold ${badge.cls}`}>
+            {badge.label}
           </span>
-          <span className="text-xs font-medium text-slate-600">
-            {worksheet.page_count}{" "}
-            {worksheet.page_count === 1 ? "page" : "pages"}
-          </span>
-          <span className="text-xs text-slate-400">·</span>
-          <span className="text-xs font-medium text-slate-600">
+          <span className="lp-num text-[14px] text-[#55655C]">
+            {worksheet.page_count} {worksheet.page_count === 1 ? "page" : "pages"} ·{" "}
             {worksheet.questions.length}{" "}
-            {worksheet.questions.length === 1
-              ? "question detected"
-              : "questions detected"}
+            {worksheet.questions.length === 1 ? "question detected" : "questions detected"}
           </span>
         </div>
 
@@ -59,31 +31,27 @@ export function WorksheetPreview({ worksheet }: WorksheetPreviewProps) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="text-xs font-semibold text-indigo-700 hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1.5 py-0.5"
+            className="rounded-full px-3 py-1 text-[13px] font-semibold text-[#1F6F5B] hover:bg-[#EEF5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B]"
           >
             {expanded ? "Hide Full Extracted Text" : "View Full Extracted Text"}
           </button>
         )}
       </div>
 
-      <p className="text-xs text-slate-600">{worksheet.message}</p>
+      <p className="text-[15px] text-[#55655C]">{worksheet.message}</p>
 
       {worksheet.teacher_review_required && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-          <strong className="font-semibold">Teacher review flagged:</strong>{" "}
-          Verify the extracted text or enter the exact question text manually
-          below before running the assessment.
+        <div className="rounded-[12px] border border-[#7A4E00]/25 bg-[#FAF2E1] px-4 py-3 text-[14px] text-[#593900]">
+          <strong className="font-semibold">Teacher review flagged:</strong> Verify the
+          extracted text or enter the exact question text manually below before continuing.
         </div>
       )}
 
       {worksheet.warnings.length > 0 && (
-        <ul className="space-y-1.5 rounded-lg border border-amber-200 bg-white p-3 text-xs text-amber-900">
+        <ul className="space-y-1.5 rounded-[12px] border border-[#E9E0CB] bg-[#FFFDF8] p-4 text-[14px] text-[#593900]">
           {worksheet.warnings.map((warning, idx) => (
-            <li key={`${warning}-${idx}`} className="flex items-start gap-2">
-              <span
-                className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
-                aria-hidden="true"
-              />
+            <li key={`${warning}-${idx}`} className="flex items-start gap-2.5">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7A4E00]" aria-hidden="true" />
               <span>{warning}</span>
             </li>
           ))}
@@ -92,10 +60,10 @@ export function WorksheetPreview({ worksheet }: WorksheetPreviewProps) {
 
       {expanded && worksheet.extracted_text && (
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
             Extracted Worksheet Text
           </p>
-          <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3.5 font-mono text-xs leading-relaxed text-slate-800">
+          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-[14px] border border-[#E9E0CB] bg-[#FFFDF8] p-4 font-mono text-[13px] leading-relaxed text-[#15231D]">
             {worksheet.extracted_text}
           </pre>
         </div>

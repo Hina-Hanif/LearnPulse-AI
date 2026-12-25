@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { LoadingState } from "@/components/LoadingState";
+import { LP_EASE } from "@/components/MotionProvider";
 import type { PracticeQuestion } from "@/lib/types";
 
 interface PracticeQuestionsPanelProps {
@@ -27,59 +29,53 @@ export function PracticeQuestionsPanel({
   onDismissError,
 }: PracticeQuestionsPanelProps) {
   const [revealed, setRevealed] = useState<Record<number, boolean>>({});
-
-  const toggleReveal = (questionNumber: number) => {
-    setRevealed((prev) => ({
-      ...prev,
-      [questionNumber]: !prev[questionNumber],
-    }));
-  };
-
-  const hasAtLeastOneAnswer = questions.some(
+  const hasAnswer = questions.some(
     (q) => (answers[q.question_number] || "").trim().length > 0
   );
 
   return (
-    <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+    <div className="lp-paper-sheet space-y-5 p-6">
       <div>
-        <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+        <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
           Step 3 of 5
         </span>
-        <h3 className="mt-0.5 text-base font-semibold text-slate-900">
+        <h3 className="mt-1 font-display text-[22px] font-medium text-[#15231D]">
           Targeted Practice Questions ({questions.length})
         </h3>
-        <p className="mt-1 text-xs text-slate-600">
-          Expected answers remain hidden until you reveal them for teacher
-          review. Enter the student&apos;s practice answers below, then run
-          reassessment against the original rubric.
+        <p className="mt-1 text-[14px] text-[#55655C]">
+          Expected answers stay hidden until you reveal them. Enter new student
+          responses to evaluate progress honestly.
         </p>
       </div>
 
       <div className="space-y-4">
-        {questions.map((question) => {
-          const isRevealed = Boolean(revealed[question.question_number]);
-          const value = answers[question.question_number] ?? "";
-
+        {questions.map((q) => {
+          const isRevealed = Boolean(revealed[q.question_number]);
           return (
             <article
-              key={question.question_number}
-              className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+              key={q.question_number}
+              className="space-y-3.5 rounded-[16px] border border-[#E9E0CB] bg-[#FAF6EC] p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex h-6 items-center rounded-md bg-indigo-600 px-2 text-xs font-bold text-white">
-                    Practice {question.question_number}
+                <div className="flex items-center gap-2">
+                  <span className="lp-num rounded-full bg-[#183A2F] px-3 py-0.5 text-[12px] font-bold text-[#F4EFE0]">
+                    Practice {q.question_number}
                   </span>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium capitalize text-slate-600 ring-1 ring-slate-200">
-                    {question.difficulty_level}
+                  <span className="rounded-full border border-[#E9E0CB] bg-[#FFFDF8] px-2.5 py-0.5 text-[12px] capitalize text-[#55655C]">
+                    {q.difficulty_level}
                   </span>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => toggleReveal(question.question_number)}
+                  onClick={() =>
+                    setRevealed((p) => ({
+                      ...p,
+                      [q.question_number]: !p[q.question_number],
+                    }))
+                  }
                   aria-expanded={isRevealed}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="rounded-full border border-[#E9E0CB] bg-[#FFFDF8] px-3.5 py-1 text-[12px] font-semibold text-[#15231D] hover:bg-[#EFE8D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B]"
                 >
                   {isRevealed
                     ? "Hide Expected Answer"
@@ -87,54 +83,66 @@ export function PracticeQuestionsPanel({
                 </button>
               </div>
 
-              <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-slate-900">
-                {question.question_text}
+              <p className="whitespace-pre-wrap text-[16px] font-medium leading-[1.6] text-[#15231D]">
+                {q.question_text}
               </p>
 
-              {isRevealed && (
-                <div className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-xs text-indigo-950">
-                  <div>
-                    <strong className="font-semibold">Expected Answer:</strong>{" "}
-                    <span>{question.expected_answer}</span>
-                  </div>
-                  {question.key_concepts.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <strong className="font-semibold">Key Concepts:</strong>
-                      {question.key_concepts.map((concept, idx) => (
-                        <span
-                          key={`${concept}-${idx}`}
-                          className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-indigo-800 ring-1 ring-indigo-200"
-                        >
-                          {concept}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div>
-                    <strong className="font-semibold">Explanation:</strong>{" "}
-                    <span>{question.explanation}</span>
-                  </div>
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {isRevealed && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.28, ease: LP_EASE }}
+                    className="space-y-2 rounded-[12px] border border-[#1F6F5B]/30 bg-[#EEF5F2] p-4 text-[14px] text-[#15231D]"
+                  >
+                    <p>
+                      <strong className="font-semibold text-[#1F6F5B]">
+                        Expected Answer:
+                      </strong>{" "}
+                      {q.expected_answer}
+                    </p>
+                    {q.key_concepts.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <strong className="font-semibold text-[#1F6F5B]">
+                          Key Concepts:
+                        </strong>
+                        {q.key_concepts.map((c, i) => (
+                          <span
+                            key={`${c}-${i}`}
+                            className="rounded-full border border-[#1F6F5B]/25 bg-[#FFFDF8] px-2.5 py-0.5 text-[12px] text-[#1F6F5B]"
+                          >
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <p>
+                      <strong className="font-semibold text-[#1F6F5B]">
+                        Explanation:
+                      </strong>{" "}
+                      {q.explanation}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div>
                 <label
-                  htmlFor={`practice-answer-${question.question_number}`}
-                  className="block text-xs font-semibold text-slate-700"
+                  htmlFor={`practice-answer-${q.question_number}`}
+                  className="block text-[13px] font-semibold text-[#15231D]"
                 >
-                  Student Answer — Practice {question.question_number}
+                  Student Answer — Practice {q.question_number}
                 </label>
                 <textarea
-                  id={`practice-answer-${question.question_number}`}
+                  id={`practice-answer-${q.question_number}`}
                   rows={3}
                   maxLength={4000}
-                  value={value}
+                  value={answers[q.question_number] ?? ""}
                   disabled={evaluating}
-                  onChange={(e) =>
-                    onChangeAnswer(question.question_number, e.target.value)
-                  }
+                  onChange={(e) => onChangeAnswer(q.question_number, e.target.value)}
                   placeholder="Enter the student's response to this practice question (no names or PII)..."
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100"
+                  className="lp-input mt-1.5"
                 />
               </div>
             </article>
@@ -143,32 +151,34 @@ export function PracticeQuestionsPanel({
       </div>
 
       {validationError && (
-        <p className="text-xs font-medium text-rose-700" role="alert">
+        <p className="text-[14px] font-semibold text-[#B3322B]" role="alert">
           {validationError}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-xs text-slate-500">
-          Evaluates new answers against the original rubric and learning
-          objective via the backend Intervention Agent.
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E0CB] pt-4">
+        <p className="text-[13px] text-[#55655C]">
+          Compares new responses directly against the original rubric.
         </p>
         <button
           type="button"
           onClick={onEvaluateProgress}
-          disabled={!hasAtLeastOneAnswer || evaluating || questions.length !== 3}
-          className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={!hasAnswer || evaluating || questions.length !== 3}
+          className="lp-btn-green"
         >
-          {evaluating
-            ? "Evaluating Learning Progress..."
-            : "Evaluate Learning Progress"}
+          {evaluating ? "Evaluating..." : "Evaluate Learning Progress"}
         </button>
       </div>
 
       {evaluating && (
         <LoadingState
-          title="Evaluating student's new practice responses..."
-          description="Comparing new evidence against the original rubric and assessment score."
+          title="Evaluating practice responses..."
+          description="Comparing new evidence against the original rubric and score."
+          stages={[
+            "Checking new answers",
+            "Comparing with initial rubric",
+            "Drafting honest progress summary",
+          ]}
         />
       )}
 

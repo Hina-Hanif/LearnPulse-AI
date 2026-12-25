@@ -3,23 +3,21 @@
 import { useState, type FormEvent } from "react";
 import type { InterventionTeacherReviewRecord } from "@/lib/types";
 
-interface InterventionTeacherReviewPanelProps {
-  savedReview: InterventionTeacherReviewRecord | null;
-  onSaveReview: (review: InterventionTeacherReviewRecord) => void;
-}
-
 export function InterventionTeacherReviewPanel({
   savedReview,
   onSaveReview,
-}: InterventionTeacherReviewPanelProps) {
-  const [reviewed, setReviewed] = useState<boolean>(
-    savedReview?.reviewed ?? false
+}: {
+  savedReview: InterventionTeacherReviewRecord | null;
+  onSaveReview: (review: InterventionTeacherReviewRecord) => void;
+}) {
+  const [reviewed, setReviewed] = useState(savedReview?.reviewed ?? false);
+  const [recommendFurtherPractice, setRecommendFurtherPractice] = useState(
+    savedReview?.recommendFurtherPractice ?? false
   );
-  const [recommendFurtherPractice, setRecommendFurtherPractice] =
-    useState<boolean>(savedReview?.recommendFurtherPractice ?? false);
-  const [anotherReassessmentNeeded, setAnotherReassessmentNeeded] =
-    useState<boolean>(savedReview?.anotherReassessmentNeeded ?? false);
-  const [notes, setNotes] = useState<string>(savedReview?.notes ?? "");
+  const [anotherReassessmentNeeded, setAnotherReassessmentNeeded] = useState(
+    savedReview?.anotherReassessmentNeeded ?? false
+  );
+  const [notes, setNotes] = useState(savedReview?.notes ?? "");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,84 +31,71 @@ export function InterventionTeacherReviewPanel({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <form onSubmit={handleSubmit} className="lp-paper-sheet space-y-5 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+          <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
             Step 5 of 5
           </span>
-          <h3 className="mt-0.5 text-base font-semibold text-slate-900">
+          <h3 className="mt-1 font-display text-[22px] font-medium text-[#15231D]">
             Intervention Teacher Review
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
-            Record your instructional review and follow-up plan for this
-            student.
+          <p className="mt-1 text-[14px] text-[#55655C]">
+            Record your instructional review and follow-up plan.
           </p>
         </div>
 
         {savedReview && (
-          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-            Intervention Review Saved (
-            {new Date(savedReview.updatedAt).toLocaleTimeString()})
+          <span className="rounded-full border border-[#1F6F5B]/35 bg-[#EEF5F2] px-3 py-1 text-[12px] font-semibold text-[#1F6F5B]">
+            Saved ({new Date(savedReview.updatedAt).toLocaleTimeString()})
           </span>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-2.5">
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <input
-              type="checkbox"
-              checked={reviewed}
-              onChange={(e) => setReviewed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-            <span className="text-xs text-slate-800">
-              <strong className="block font-semibold text-slate-900">
-                Mark intervention reviewed
-              </strong>
-              Confirm you reviewed the learning plan and reassessment evidence.
-            </span>
-          </label>
-
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <input
-              type="checkbox"
-              checked={recommendFurtherPractice}
-              onChange={(e) => setRecommendFurtherPractice(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-            <span className="text-xs text-slate-800">
-              <strong className="block font-semibold text-slate-900">
-                Recommend further practice
-              </strong>
-              Assign additional scaffolded practice on remaining gaps.
-            </span>
-          </label>
-
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-            <input
-              type="checkbox"
-              checked={anotherReassessmentNeeded}
-              onChange={(e) => setAnotherReassessmentNeeded(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-            <span className="text-xs text-slate-800">
-              <strong className="block font-semibold text-slate-900">
-                Another reassessment needed
-              </strong>
-              Schedule an independent follow-up check to confirm retention.
-            </span>
-          </label>
+          {[
+            {
+              checked: reviewed,
+              onChange: setReviewed,
+              title: "Mark intervention reviewed",
+              sub: "Confirm review of guidance and reassessment evidence.",
+            },
+            {
+              checked: recommendFurtherPractice,
+              onChange: setRecommendFurtherPractice,
+              title: "Recommend further practice",
+              sub: "Assign additional scaffolded practice on remaining gaps.",
+            },
+            {
+              checked: anotherReassessmentNeeded,
+              onChange: setAnotherReassessmentNeeded,
+              title: "Another reassessment needed",
+              sub: "Schedule a follow-up check to confirm retention.",
+            },
+          ].map((item) => (
+            <label
+              key={item.title}
+              className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-3.5"
+            >
+              <input
+                type="checkbox"
+                checked={item.checked}
+                onChange={(e) => item.onChange(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[#1F6F5B]"
+              />
+              <span className="text-[14px] text-[#15231D]">
+                <strong className="block font-semibold">{item.title}</strong>
+                <span className="text-[#55655C]">{item.sub}</span>
+              </span>
+            </label>
+          ))}
         </div>
 
         <div>
           <label
             htmlFor="intervention-teacher-notes"
-            className="block text-xs font-semibold text-slate-700"
+            className="block text-[13px] font-semibold text-[#15231D]"
           >
             Teacher Notes (optional)
           </label>
@@ -120,21 +105,17 @@ export function InterventionTeacherReviewPanel({
             maxLength={1000}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Record follow-up notes, classroom observations, or next check-in date..."
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            placeholder="Record follow-up notes or classroom observations..."
+            className="lp-input mt-1.5"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-xs text-slate-500">
-          Temporary session state only: teacher review notes and flags reset
-          after page refresh or backend restart.
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E0CB] pt-4">
+        <p className="text-[13px] text-[#55655C]">
+          Temporary session state — resets on refresh.
         </p>
-        <button
-          type="submit"
-          className="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-        >
+        <button type="submit" className="lp-btn-green !py-2.5 !text-[14px]">
           Save Intervention Review
         </button>
       </div>

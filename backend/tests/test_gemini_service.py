@@ -104,3 +104,30 @@ def test_gemini_service_sanitizes_secret_key_in_error_details() -> None:
         )
     assert secret not in str(exc_info.value.details)
     assert "[REDACTED]" in str(exc_info.value.details)
+
+
+def test_sanitize_response_schema_compat_with_google_genai() -> None:
+    from google import genai
+    from google.genai._transformers import t_schema
+
+    from schemas import (
+        AlternativeQuestionResponse,
+        AssessmentResult,
+        BarrierAnalysisResult,
+        BarrierComparisonResponse,
+        InterventionRecommendation,
+        ReassessmentResult,
+    )
+    from services.gemini_service import sanitize_response_schema
+
+    dummy_client = genai.Client(api_key="test-key-only")
+    for schema_cls in (
+        AssessmentResult,
+        AlternativeQuestionResponse,
+        BarrierAnalysisResult,
+        BarrierComparisonResponse,
+        InterventionRecommendation,
+        ReassessmentResult,
+    ):
+        cleaned = sanitize_response_schema(schema_cls.model_json_schema())
+        t_schema(dummy_client._api_client, cleaned)

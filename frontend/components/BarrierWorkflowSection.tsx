@@ -43,10 +43,7 @@ export function BarrierWorkflowSection({
 
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<UiError | null>(null);
-
-  const [compareValidationError, setCompareValidationError] = useState<
-    string | null
-  >(null);
+  const [compareValidationError, setCompareValidationError] = useState<string | null>(null);
   const [comparing, setComparing] = useState(false);
   const [compareError, setCompareError] = useState<UiError | null>(null);
 
@@ -55,7 +52,6 @@ export function BarrierWorkflowSection({
     setGenerating(true);
     setGenerateError(null);
     setCompareError(null);
-
     try {
       const response = await generateAlternativeQuestion({
         original_question: analysisResult.selected_question,
@@ -64,7 +60,6 @@ export function BarrierWorkflowSection({
         preferred_format: activeWorkflow.preferredFormat,
         target_language: "en",
       });
-      // Update session state only after the API call succeeds so errors never erase prior results.
       patchActiveWorkflow({
         generatedAlternative: response,
         editedAlternativeQuestion: response.alternative_question,
@@ -113,10 +108,7 @@ export function BarrierWorkflowSection({
         equivalence_confident:
           activeWorkflow.generatedAlternative?.equivalence_confident ?? true,
       });
-      patchActiveWorkflow({
-        barrierResult: response,
-        barrierDecision: null,
-      });
+      patchActiveWorkflow({ barrierResult: response, barrierDecision: null });
       onBarrierResultSaved?.(response);
     } catch (err) {
       setCompareError(formatApiErrorMessage(err));
@@ -134,26 +126,24 @@ export function BarrierWorkflowSection({
     <section
       id="stage-barrier"
       aria-labelledby="barrier-workflow-heading"
-      className="space-y-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 shadow-sm sm:p-6"
+      className="space-y-6"
     >
-      <div className="border-b border-slate-200 pb-4">
-        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200">
-          Stages 3–5 · Optional Barrier-Aware Investigation
+      <div className="border-b border-[#E9E0CB] pb-4">
+        <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
+          Optional Step · Barrier-Aware Comparison
         </span>
         <h2
           id="barrier-workflow-heading"
-          className="mt-2 text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+          className="mt-1 font-display text-[30px] font-medium text-[#15231D]"
         >
           Alternative Format &amp; Barrier Analysis
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Test whether an equivalent alternative presentation helps the student
-          demonstrate the same learning objective, or skip directly to
-          Personalized Learning &amp; Intervention below.
+        <p className="mt-1 text-[16px] text-[#55655C]">
+          Test whether simpler wording changes how the student shows
+          understanding — or skip directly to Support &amp; Sign-Off.
         </p>
       </div>
 
-      {/* Step 1 */}
       <AlternativeFormatPanel
         originalQuestion={analysisResult.selected_question}
         learningObjective={analysisResult.assessment.learning_objective}
@@ -162,9 +152,7 @@ export function BarrierWorkflowSection({
         error={generateError}
         generated={activeWorkflow.generatedAlternative}
         editedAlternativeQuestion={activeWorkflow.editedAlternativeQuestion}
-        onChangeFormat={(format) =>
-          patchActiveWorkflow({ preferredFormat: format })
-        }
+        onChangeFormat={(format) => patchActiveWorkflow({ preferredFormat: format })}
         onGenerate={() => void handleGenerateAlternative()}
         onEditAlternativeQuestion={(value) =>
           patchActiveWorkflow({ editedAlternativeQuestion: value })
@@ -172,7 +160,6 @@ export function BarrierWorkflowSection({
         onDismissError={() => setGenerateError(null)}
       />
 
-      {/* Step 2 */}
       <AlternativeAnswerComparisonForm
         originalStudentAnswer={originalStudentAnswer}
         alternativeQuestionReady={
@@ -190,7 +177,6 @@ export function BarrierWorkflowSection({
         onDismissError={() => setCompareError(null)}
       />
 
-      {/* Step 3 & Step 4 */}
       {activeWorkflow.barrierResult && (
         <>
           <BarrierAnalysisResultCard result={activeWorkflow.barrierResult} />

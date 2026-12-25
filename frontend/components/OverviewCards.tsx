@@ -1,110 +1,94 @@
-interface FeatureCard {
-  number: string;
-  title: string;
-  status: string;
-  statusTone: "active" | "upcoming";
-  description: string;
-  highlights: string[];
-}
+"use client";
 
-const FEATURE_CARDS: FeatureCard[] = [
+import { motion } from "framer-motion";
+import { Reveal } from "@/components/Reveal";
+import { VERDICT_META } from "@/components/VerdictBadge";
+import type { BarrierClassificationCode } from "@/lib/types";
+
+const VERDICTS: {
+  code: BarrierClassificationCode;
+  line: string;
+  ring: string;
+  tint: string;
+  iconBg: string;
+}[] = [
   {
-    number: "01",
-    title: "Understand concept gaps",
-    status: "Available now",
-    statusTone: "active",
-    description:
-      "Evaluate student answers directly against your approved learning objective and rubric criteria, grounded in verbatim quotations from the response.",
-    highlights: [
-      "Extracts worksheet questions from uploaded PDFs",
-      "Identifies demonstrated and missing concepts",
-      "Highlights exact quotes without inventing evidence",
-    ],
+    code: "concept_gap",
+    line: "Both answers miss the same idea.",
+    ring: "hover:border-[#E5484D]/60",
+    tint: "from-red-50",
+    iconBg: "bg-red-50 text-[#B4232A]",
   },
   {
-    number: "02",
-    title: "Investigate possible format barriers",
-    status: "Available now",
-    statusTone: "active",
-    description:
-      "Generate equivalent alternative-format questions and compare both student responses to distinguish conceptual gaps from possible presentation barriers.",
-    highlights: [
-      "Preserves the teacher-approved learning objective",
-      "Treats findings as possible evidence, never a diagnosis",
-      "Routes ambiguous cases to teacher review",
-    ],
+    code: "possible_format_barrier",
+    line: "The idea appears once the wording changes.",
+    ring: "hover:border-emerald-400",
+    tint: "from-emerald-50",
+    iconBg: "bg-emerald-50 text-emerald-700",
   },
   {
-    number: "03",
-    title: "Recommend targeted interventions",
-    status: "Available now",
-    statusTone: "active",
-    description:
-      "Generate personalized learning guidance, three targeted practice questions, and rubric-anchored reassessments matched to observed student evidence.",
-    highlights: [
-      "Anchored to the same learning objective",
-      "Reveals expected answers only for teacher review",
-      "Evaluates learning progress without fabricating gains",
-    ],
+    code: "both",
+    line: "Clearer wording helps, but a gap remains.",
+    ring: "hover:border-[#F2A93B]",
+    tint: "from-amber-50",
+    iconBg: "bg-amber-50 text-[#8A5300]",
+  },
+  {
+    code: "unclear_teacher_review_required",
+    line: "Not enough evidence. You decide.",
+    ring: "hover:border-slate-400",
+    tint: "from-slate-100",
+    iconBg: "bg-slate-100 text-slate-700",
   },
 ];
 
 export function OverviewCards() {
   return (
-    <section aria-labelledby="capabilities-heading">
-      <div className="flex items-baseline justify-between">
+    <section
+      aria-labelledby="verdicts-heading"
+      className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-28"
+    >
+      <Reveal className="max-w-2xl">
+        <p className="lp-eyebrow">Four possible outcomes</p>
         <h2
-          id="capabilities-heading"
-          className="text-base font-semibold text-slate-900"
+          id="verdicts-heading"
+          className="mt-4 text-4xl font-extrabold tracking-[-0.035em] text-slate-900 sm:text-5xl"
         >
-          How LearnPulse AI Supports Teachers
+          Every comparison ends in a clear signal.
         </h2>
-        <span className="text-xs font-medium text-slate-500">
-          Three-pillar assessment model
-        </span>
-      </div>
+      </Reveal>
 
-      <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
-        {FEATURE_CARDS.map((card) => (
-          <article
-            key={card.number}
-            className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700">
-                {card.number}
-              </span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  card.statusTone === "active"
-                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+      <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {VERDICTS.map((v, i) => {
+          const meta = VERDICT_META[v.code];
+          return (
+            <Reveal key={v.code} delay={i * 0.08}>
+              <motion.article
+                whileHover={{ y: -6 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                className={`group relative h-full overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition-[border-color,box-shadow] duration-300 hover:shadow-lg ${v.ring}`}
               >
-                {card.status}
-              </span>
-            </div>
-
-            <h3 className="mt-4 text-base font-semibold text-slate-900">
-              {card.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {card.description}
-            </p>
-
-            <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
-              {card.highlights.map((item) => (
-                <li key={item} className="flex items-start gap-2">
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${v.tint} to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
+                />
+                <div className="relative">
                   <span
-                    className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+                    className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 ${v.iconBg}`}
+                  >
+                    {meta.icon("h-6 w-6")}
+                  </span>
+                  <h3 className={`mt-6 text-xl font-extrabold ${meta.textClass}`}>
+                    {meta.label}
+                  </h3>
+                  <p className="mt-2 text-base leading-relaxed text-slate-600">
+                    {v.line}
+                  </p>
+                </div>
+              </motion.article>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

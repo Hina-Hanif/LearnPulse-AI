@@ -31,7 +31,7 @@ class Settings(BaseModel):
     app_env: str = Field(default="development")
     app_version: str = Field(default="0.1.0")
     gemini_api_key: str | None = Field(default=None, repr=False)
-    gemini_model: str = Field(default="gemini-2.5-flash")
+    gemini_model: str = Field(default="gemini-3.5-flash-lite")
     gemini_temperature: float = Field(default=0.2, ge=0.0, le=1.0)
     gemini_timeout_seconds: float = Field(default=30.0, ge=5.0, le=120.0)
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
@@ -54,7 +54,7 @@ def get_settings() -> Settings:
         app_env=os.getenv("APP_ENV", "development"),
         app_version=os.getenv("APP_VERSION", "0.1.0"),
         gemini_api_key=os.getenv("GEMINI_API_KEY"),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         gemini_temperature=float(os.getenv("GEMINI_TEMPERATURE", "0.2")),
         gemini_timeout_seconds=float(os.getenv("GEMINI_TIMEOUT_SECONDS", "30.0")),
         cors_origins=_parse_cors_origins(

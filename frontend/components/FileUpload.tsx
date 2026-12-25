@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB (matches backend limit)
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -34,44 +34,36 @@ export function FileUpload({
 
   const validateAndSelect = (file: File | undefined) => {
     if (!file) return;
-
     if (!file.name.toLowerCase().endsWith(".pdf")) {
       onValidationError(
         "Only PDF files (.pdf) are supported. Please select a valid PDF worksheet."
       );
       return;
     }
-
     if (file.size === 0) {
       onValidationError(
         "The selected PDF file is empty (0 bytes). Please choose a valid worksheet."
       );
       return;
     }
-
     if (file.size > MAX_FILE_SIZE_BYTES) {
       onValidationError(
         `File exceeds the 10 MB maximum limit (${formatFileSize(file.size)} selected). Please upload a smaller PDF.`
       );
       return;
     }
-
     onValidationError(null);
     onFileSelected(file);
   };
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    validateAndSelect(file);
-    // Reset input value so re-selecting the same file after removal triggers onChange.
+    validateAndSelect(event.target.files?.[0]);
     event.target.value = "";
   };
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    if (!uploading) {
-      setDragging(true);
-    }
+    if (!uploading) setDragging(true);
   };
 
   const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
@@ -83,12 +75,7 @@ export function FileUpload({
     event.preventDefault();
     setDragging(false);
     if (uploading) return;
-    const file = event.dataTransfer.files?.[0];
-    validateAndSelect(file);
-  };
-
-  const triggerFilePicker = () => {
-    inputRef.current?.click();
+    validateAndSelect(event.dataTransfer.files?.[0]);
   };
 
   return (
@@ -108,13 +95,21 @@ export function FileUpload({
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
+          className={`relative flex flex-col items-center justify-center overflow-hidden rounded-[20px] border-2 border-dashed px-6 py-14 text-center transition-colors duration-300 ease-classroom sm:py-16 ${
             dragging
-              ? "border-indigo-500 bg-indigo-50/70"
-              : "border-slate-300 bg-slate-50/60 hover:border-slate-400"
+              ? "border-[#1F6F5B] bg-[#EEF5F2]"
+              : "border-[#CFC3A6] bg-[#FAF6EC] hover:border-[#1F6F5B]/60"
           }`}
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+          {/* Document scanning beam (visible during active upload) */}
+          {uploading && (
+            <div
+              aria-hidden="true"
+              className="lp-scan-beam pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#F2B632]/30 to-[#1F6F5B]/25"
+            />
+          )}
+
+          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E9E0CB] bg-[#FFFDF8] text-[#1F6F5B] shadow-sm">
             <svg
               className="h-6 w-6"
               fill="none"
@@ -130,34 +125,43 @@ export function FileUpload({
               />
             </svg>
           </div>
-          <p className="mt-3 text-sm font-semibold text-slate-900">
-            Drag and drop a worksheet PDF here
+          <p className="mt-5 font-display text-[22px] font-medium text-[#15231D]">
+            {uploading
+              ? "Scanning worksheet in memory..."
+              : "Drop a worksheet PDF here"}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            PDF files only, up to 10 MB. Processed in memory and never saved
+          <p className="mt-1.5 max-w-sm text-[15px] text-[#55655C]">
+            PDF files up to 10 MB. Processed in memory and never saved
             permanently.
           </p>
           <button
             type="button"
-            onClick={triggerFilePicker}
+            onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="mt-4 inline-flex items-center rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:opacity-50"
+            className="lp-btn-green mt-6"
           >
             Browse PDF File
           </button>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-xs font-bold text-indigo-700">
+        <div className="relative overflow-hidden rounded-[20px] border border-[#E9E0CB] bg-[#FAF6EC] p-5">
+          {uploading && (
+            <div
+              aria-hidden="true"
+              className="lp-scan-beam pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#F2B632]/30 to-[#1F6F5B]/25"
+            />
+          )}
+
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-[#E9E0CB] bg-[#FFFDF8] text-[12px] font-bold tracking-wider text-[#1F6F5B]">
                 PDF
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900">
+                <p className="truncate text-[16px] font-semibold text-[#15231D]">
                   {selectedFile.name}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="lp-num text-[13px] text-[#55655C]">
                   {formatFileSize(selectedFile.size)}
                 </p>
               </div>
@@ -166,9 +170,9 @@ export function FileUpload({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={triggerFilePicker}
+                onClick={() => inputRef.current?.click()}
                 disabled={uploading}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+                className="rounded-full border border-[#E9E0CB] bg-[#FFFDF8] px-4 py-2 text-[13px] font-semibold text-[#15231D] hover:bg-[#EFE8D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B] disabled:opacity-50"
               >
                 Replace PDF
               </button>
@@ -176,7 +180,7 @@ export function FileUpload({
                 type="button"
                 onClick={onFileRemoved}
                 disabled={uploading}
-                className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
+                className="rounded-full border border-[#B3322B]/30 bg-[#FFFDF8] px-4 py-2 text-[13px] font-semibold text-[#B3322B] hover:bg-[#FBF1F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3322B] disabled:opacity-50"
               >
                 Remove
               </button>
@@ -184,14 +188,14 @@ export function FileUpload({
           </div>
 
           {uploading && typeof uploadProgress === "number" && (
-            <div className="mt-3">
-              <div className="flex items-center justify-between text-xs font-medium text-indigo-700">
+            <div className="relative mt-4">
+              <div className="flex items-center justify-between text-[13px] font-semibold text-[#1F6F5B]">
                 <span>Extracting worksheet text...</span>
-                <span>{uploadProgress}%</span>
+                <span className="lp-num">{uploadProgress}%</span>
               </div>
-              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-indigo-100">
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E9E0CB]">
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all duration-150"
+                  className="h-full rounded-full bg-[#1F6F5B] transition-all duration-150"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -201,7 +205,7 @@ export function FileUpload({
       )}
 
       {validationError && (
-        <p className="text-xs font-medium text-rose-700" role="alert">
+        <p className="text-[14px] font-semibold text-[#B3322B]" role="alert">
           {validationError}
         </p>
       )}

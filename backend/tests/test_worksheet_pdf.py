@@ -383,3 +383,32 @@ def test_analyze_connects_selected_worksheet_question_to_assessment_agent() -> N
     assert body["assessment"]["max_score"] == 4.0
     assert len(body["assessment"]["evidence"]) == 1
     assert len(mock_gemini.calls) == 1
+
+
+def test_question_segmentation_stops_before_teacher_note_footer(
+    api_client: TestClient,
+) -> None:
+    pdf_bytes = _build_pdf_bytes(
+        [
+            [
+                "1. Explain how plants use sunlight to make food.",
+                "2. Name one gas absorbed by leaves during photosynthesis.",
+                "Teacher note: This worksheet is for formative review only.",
+                "Do not assign a grade before checking vocabulary support.",
+            ]
+        ]
+    )
+    response = api_client.post(
+        "/api/worksheet/upload",
+        files={"file": ("with_footer.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["questions"]) == 2
+    assert body["questions"][0]["question_number"] == "1"
+    assert body["questions"][1]["question_number"] == "2"
+    assert "Teacher note" not in body["questions"][1]["text"]
+    assert "formative review" not in body["questions"][1]["text"]
+    assert "Do not assign a grade" not in body["questions"][1]["text"]
+    # Full extracted_text still preserves the original worksheet content
+    assert "Teacher note: This worksheet is for formative review only." in body["extracted_text"]

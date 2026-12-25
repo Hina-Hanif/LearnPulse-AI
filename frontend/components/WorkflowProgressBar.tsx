@@ -1,220 +1,162 @@
 "use client";
 
+import { motion } from "framer-motion";
 import type { ActiveWorkflowState } from "@/components/SessionContext";
+import { LP_SPRING } from "@/components/MotionProvider";
 
-interface StageItem {
+export type FocusedStepKey =
+  | "upload"
+  | "setup"
+  | "result"
+  | "compare"
+  | "support";
+
+interface StepConfig {
+  key: FocusedStepKey;
   number: number;
   label: string;
-  anchor: string;
-  status: "completed" | "skipped" | "available" | "locked";
+  done: boolean;
+  unlocked: boolean;
+  skipped?: boolean;
 }
 
 interface WorkflowProgressBarProps {
   workflow: ActiveWorkflowState;
+  activeStep: FocusedStepKey;
+  onSelectStep: (step: FocusedStepKey) => void;
   onResetSession: () => void;
 }
 
 export function WorkflowProgressBar({
   workflow,
+  activeStep,
+  onSelectStep,
   onResetSession,
 }: WorkflowProgressBarProps) {
   const hasUpload = Boolean(workflow.extractedWorksheet);
   const hasAssessment = Boolean(workflow.analysisResult);
-  const hasAltQuestion =
-    workflow.editedAlternativeQuestion.trim().length > 0;
-  const hasAltAnswer = workflow.alternativeAnswer.trim().length > 0;
   const hasBarrier = Boolean(workflow.barrierResult);
   const hasIntervention = Boolean(workflow.interventionRecommendation);
-  const hasPracticeQs =
-    (workflow.interventionRecommendation?.practice_questions.length ?? 0) === 3;
-  const answeredPracticeCount = Object.values(workflow.practiceAnswers).filter(
-    (v) => v.trim().length > 0
-  ).length;
-  const hasPracticeAnswers = hasPracticeQs && answeredPracticeCount > 0;
-  const hasReassessment = Boolean(workflow.reassessmentResult);
   const hasFinalReview = Boolean(workflow.finalReview?.workflowReviewed);
-
   const barrierSkipped = hasIntervention && !hasBarrier;
 
-  const stages: StageItem[] = [
+  const steps: StepConfig[] = [
     {
+      key: "upload",
       number: 1,
-      label: "Worksheet Upload",
-      anchor: "#stage-upload",
-      status: hasUpload ? "completed" : "available",
+      label: "Upload",
+      done: hasUpload,
+      unlocked: true,
     },
     {
+      key: "setup",
       number: 2,
-      label: "Initial Assessment",
-      anchor: "#stage-assessment",
-      status: hasAssessment ? "completed" : hasUpload ? "available" : "locked",
+      label: "Rubric & Answer",
+      done: hasAssessment,
+      unlocked: true,
     },
     {
+      key: "result",
       number: 3,
-      label: "Alternative Format",
-      anchor: "#stage-barrier",
-      status: hasAltQuestion
-        ? "completed"
-        : barrierSkipped
-          ? "skipped"
-          : hasAssessment
-            ? "available"
-            : "locked",
+      label: "Initial Result",
+      done: hasAssessment,
+      unlocked: hasAssessment,
     },
     {
+      key: "compare",
       number: 4,
-      label: "Alternative Answer",
-      anchor: "#stage-barrier",
-      status: hasAltAnswer
-        ? "completed"
-        : barrierSkipped
-          ? "skipped"
-          : hasAltQuestion
-            ? "available"
-            : "locked",
+      label: "Compare",
+      done: hasBarrier,
+      unlocked: hasAssessment,
+      skipped: barrierSkipped,
     },
     {
+      key: "support",
       number: 5,
-      label: "Barrier Analysis",
-      anchor: "#stage-barrier",
-      status: hasBarrier
-        ? "completed"
-        : barrierSkipped
-          ? "skipped"
-          : hasAltAnswer
-            ? "available"
-            : "locked",
-    },
-    {
-      number: 6,
-      label: "Intervention",
-      anchor: "#stage-intervention",
-      status: hasIntervention
-        ? "completed"
-        : hasAssessment
-          ? "available"
-          : "locked",
-    },
-    {
-      number: 7,
-      label: "3 Practice Qs",
-      anchor: "#stage-intervention",
-      status: hasPracticeQs
-        ? "completed"
-        : hasIntervention
-          ? "available"
-          : "locked",
-    },
-    {
-      number: 8,
-      label: "Practice Answers",
-      anchor: "#stage-intervention",
-      status: hasPracticeAnswers
-        ? "completed"
-        : hasPracticeQs
-          ? "available"
-          : "locked",
-    },
-    {
-      number: 9,
-      label: "Reassessment",
-      anchor: "#stage-intervention",
-      status: hasReassessment
-        ? "completed"
-        : hasPracticeAnswers
-          ? "available"
-          : "locked",
-    },
-    {
-      number: 10,
-      label: "Final Review",
-      anchor: "#stage-final-review",
-      status: hasFinalReview
-        ? "completed"
-        : hasIntervention
-          ? "available"
-          : "locked",
+      label: "Support & Sign-Off",
+      done: hasFinalReview,
+      unlocked: hasAssessment,
     },
   ];
 
-  const completedCount = stages.filter((s) => s.status === "completed").length;
+  const activeIdx = Math.max(
+    0,
+    steps.findIndex((s) => s.key === activeStep)
+  );
+  const progressPercent = (activeIdx / (steps.length - 1)) * 100;
 
   return (
     <nav
-      aria-label="Assessment workflow stages"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+      aria-label="Assessment workflow steps"
+      className="lp-paper-sheet p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            End-to-End Assessment Workflow
-          </h2>
-          <p className="text-xs text-slate-500">
-            {completedCount} of 10 stages completed in this session · Session
-            state is temporary (no database)
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <span className="lp-num text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
+            Step {activeIdx + 1} of {steps.length}
+          </span>
+          <span className="text-[13px] text-[#55655C]">
+            Temporary session — earlier inputs stay saved as you move
+          </span>
         </div>
 
         {(hasUpload || hasAssessment) && (
           <button
             type="button"
             onClick={onResetSession}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-full border border-[#E9E0CB] bg-[#FAF6EC] px-3.5 py-1.5 text-[12px] font-semibold text-[#15231D] hover:bg-[#EFE8D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B]"
           >
             Start New Session
           </button>
         )}
       </div>
 
-      <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {stages.map((stage) => {
-          const isInteractive = stage.status !== "locked";
-          const pillStyles =
-            stage.status === "completed"
-              ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
-              : stage.status === "skipped"
-                ? "border-slate-200 bg-slate-100/80 text-slate-600"
-                : stage.status === "available"
-                  ? "border-indigo-200 bg-indigo-50/50 text-indigo-900"
-                  : "border-slate-200 bg-slate-50 text-slate-400";
+      {/* Animated Progress Track */}
+      <div className="relative mb-4 hidden h-[3px] w-full overflow-hidden rounded-full bg-[#EFE8D6] sm:block">
+        <motion.div
+          className="h-full rounded-full bg-[#1F6F5B]"
+          initial={false}
+          animate={{ width: `${progressPercent}%` }}
+          transition={LP_SPRING}
+        />
+      </div>
 
-          const badgeStyles =
-            stage.status === "completed"
-              ? "bg-emerald-600 text-white"
-              : stage.status === "skipped"
-                ? "bg-slate-400 text-white"
-                : stage.status === "available"
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-200 text-slate-500";
-
-          const content = (
-            <div
-              className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors ${pillStyles}`}
-            >
-              <span
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${badgeStyles}`}
-              >
-                {stage.status === "completed" ? "✓" : stage.number}
-              </span>
-              <span className="truncate font-medium">
-                {stage.label}
-                {stage.status === "skipped" ? " (Skipped)" : ""}
-              </span>
-            </div>
-          );
-
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {steps.map((step) => {
+          const isCurrent = step.key === activeStep;
           return (
-            <li key={stage.number}>
-              {isInteractive ? (
-                <a
-                  href={stage.anchor}
-                  className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            <li key={step.key}>
+              <button
+                type="button"
+                disabled={!step.unlocked}
+                onClick={() => onSelectStep(step.key)}
+                aria-current={isCurrent ? "step" : undefined}
+                className={`relative flex w-full items-center gap-2.5 rounded-[12px] border px-3 py-2.5 text-left text-[13px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B] disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isCurrent
+                    ? "border-[#183A2F] bg-[#183A2F] font-semibold text-[#F4EFE0]"
+                    : step.done
+                      ? "border-[#1F6F5B]/35 bg-[#EEF5F2] font-semibold text-[#1F6F5B] hover:bg-[#DCEBE3]"
+                      : step.unlocked
+                        ? "border-[#E9E0CB] bg-[#FAF6EC] font-medium text-[#15231D] hover:bg-[#EFE8D6]"
+                        : "border-[#E9E0CB] bg-[#FAF6EC]/60 font-medium text-[#55655C]"
+                }`}
+              >
+                <span
+                  className={`lp-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                    isCurrent
+                      ? "bg-[#F2B632] text-[#10261F]"
+                      : step.done
+                        ? "bg-[#1F6F5B] text-[#FFFDF8]"
+                        : "border border-[#CFC3A6] bg-[#FFFDF8] text-[#55655C]"
+                  }`}
                 >
-                  {content}
-                </a>
-              ) : (
-                content
-              )}
+                  {step.done && !isCurrent ? "✓" : step.number}
+                </span>
+                <span className="truncate">
+                  {step.label}
+                  {step.skipped ? " (Skip)" : ""}
+                </span>
+              </button>
             </li>
           );
         })}

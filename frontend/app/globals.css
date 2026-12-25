@@ -4,10 +4,197 @@
 
 :root {
   color-scheme: light;
+
+  /* Modern Crafted Classroom Palette */
+  --lp-chalk: #10261f;
+  --lp-deep-green: #183a2f;
+  --lp-line-green: #2e5244;
+
+  --lp-paper: #faf6ec;
+  --lp-sheet: #fffdf8;
+  --lp-sand: #e9e0cb;
+
+  --lp-text-paper: #15231d;
+  --lp-muted-paper: #55655c;
+
+  --lp-text-dark: #f4efe0;
+  --lp-muted-dark: #a9bdb1;
+
+  --lp-pencil: #f2b632; /* Accent only; never small text on paper */
+  --lp-red-dark: #f07a6e;
+
+  /* Verdict colors on paper (all WCAG AA >= 4.5:1 on #FFFDF8 / #FAF6EC) */
+  --lp-v-concept: #b3322b;
+  --lp-v-barrier: #1f6f5b;
+  --lp-v-both: #7a4e00;
+  --lp-v-unclear: #4e5d6c;
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-note: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 }
 
-body {
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  @apply bg-slate-50 text-slate-900 antialiased;
+@layer base {
+  html {
+    background-color: var(--lp-chalk);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--lp-paper);
+    color: var(--lp-text-paper);
+    font-size: 16px;
+    line-height: 1.65;
+    @apply antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  ::selection {
+    background-color: rgba(242, 182, 50, 0.38);
+    color: var(--lp-chalk);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lp-pencil);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Archival paper sheet */
+  .lp-paper-sheet {
+    background-color: var(--lp-sheet);
+    border: 1px solid var(--lp-sand);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(16, 38, 31, 0.05),
+      0 14px 36px -18px rgba(16, 38, 31, 0.14);
+  }
+
+  /* 3% subtle tactile archival paper grain */
+  .lp-grain-overlay {
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    opacity: 0.032;
+  }
+
+  /* Faint ruled classroom lines on hero/illustration sheets */
+  .lp-sheet-lines {
+    background-color: var(--lp-sheet);
+    background-image: linear-gradient(
+      to bottom,
+      transparent 35px,
+      rgba(233, 224, 203, 0.58) 36px
+    );
+    background-size: 100% 36px;
+  }
+
+  /* Subtle chalkboard surface depth (no neon, no violet) */
+  .lp-chalk-surface {
+    background-color: var(--lp-chalk);
+    background-image: radial-gradient(
+        68% 58% at 72% 24%,
+        rgba(46, 82, 68, 0.42) 0%,
+        transparent 68%
+      ),
+      radial-gradient(
+        48% 42% at 18% 85%,
+        rgba(24, 58, 47, 0.52) 0%,
+        transparent 70%
+      );
+  }
+
+  /* Caveat short teacher margin note */
+  .lp-margin-note {
+    font-family: var(--font-note);
+    line-height: 1.25;
+  }
+
+  /* Tabular numerals for rubric scores and steps */
+  .lp-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Clean hairline classroom inputs */
+  .lp-input {
+    @apply w-full rounded-[14px] border border-[#E9E0CB] bg-[#FFFDF8] px-4 py-3 text-[16px] text-[#15231D] placeholder:text-[#7A877F] transition-[border-color,box-shadow] duration-200 focus:border-[#1F6F5B] focus:outline-none focus:ring-2 focus:ring-[#1F6F5B]/15 disabled:cursor-not-allowed disabled:bg-[#F3EDE0] disabled:text-[#55655C];
+  }
+
+  /* Primary chalkboard / pencil button */
+  .lp-btn-pencil {
+    background-color: var(--lp-pencil);
+    color: var(--lp-chalk);
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-[15px] font-bold tracking-[-0.01em] transition-[transform,opacity,background-color] duration-300 ease-classroom hover:bg-[#F5C14D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2B632] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10261F] disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .lp-btn-green {
+    background-color: var(--lp-deep-green);
+    color: var(--lp-text-dark);
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-[15px] font-semibold tracking-[-0.01em] transition-[transform,opacity,background-color] duration-300 ease-classroom hover:bg-[#10261F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6EC] disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .lp-btn-paper {
+    background-color: transparent;
+    border: 1px solid var(--lp-sand);
+    color: var(--lp-text-paper);
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold transition-[background-color,border-color,transform] duration-300 ease-classroom hover:border-[#CFC3A6] hover:bg-[#F2ECDC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+}
+
+/* SplitType masked line reveal styling */
+.lp-split-line-mask {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* PDF scanning beam (transform only, only shown during real upload) */
+@keyframes lp-scan-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+.lp-scan-beam {
+  animation: lp-scan-sweep 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Lenis smooth scroll baseline */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-scan-beam {
+    animation: none;
+  }
 }

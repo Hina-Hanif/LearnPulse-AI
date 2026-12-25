@@ -40,9 +40,7 @@ export function RubricEditor({
     value: string
   ) => {
     onChange(
-      criteria.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
-      )
+      criteria.map((item) => (item.id === id ? { ...item, [field]: value } : item))
     );
   };
 
@@ -58,88 +56,71 @@ export function RubricEditor({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-500">
-          Add at least one teacher-approved rubric criterion. Maximum 20
-          criteria.
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[14px] text-[#55655C]">
+          Add at least one teacher-approved criterion (up to 20).
         </p>
         <div className="flex items-center gap-3">
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-            Total Max Score: {Number.isInteger(totalPoints) ? totalPoints : totalPoints.toFixed(1)}
+          <span className="lp-num rounded-full border border-[#E9E0CB] bg-[#FAF6EC] px-3 py-1 text-[13px] font-semibold text-[#15231D]">
+            Total Max: {Number.isInteger(totalPoints) ? totalPoints : totalPoints.toFixed(1)}
           </span>
           <button
             type="button"
             onClick={handleAddCriterion}
             disabled={criteria.length >= 20}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#1F6F5B]/35 bg-[#EEF5F2] px-3.5 py-1.5 text-[13px] font-semibold text-[#1F6F5B] hover:bg-[#DCEBE3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B] disabled:opacity-50"
           >
-            <svg
-              className="h-3.5 w-3.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4.5v15m7.5-7.5h-15"
-              />
-            </svg>
-            Add Criterion
+            + Add Criterion
           </button>
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {criteria.map((criterion, index) => (
           <div
             key={criterion.id}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+            className="rounded-[18px] border border-[#E9E0CB] bg-[#FAF6EC] p-5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <span className="lp-num text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
                 Criterion {index + 1}
               </span>
               {criteria.length > 1 && (
                 <button
                   type="button"
                   onClick={() => handleRemoveCriterion(criterion.id)}
-                  className="rounded px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  className="rounded-full px-3 py-1 text-[12px] font-semibold text-[#B3322B] hover:bg-[#FBF1F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3322B]"
                 >
                   Remove
                 </button>
               )}
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
               <div className="sm:col-span-8">
                 <label
                   htmlFor={`criterion-name-${criterion.id}`}
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-[13px] font-semibold text-[#15231D]"
                 >
-                  Criterion Name <span className="text-rose-600">*</span>
+                  Criterion Name <span className="text-[#B3322B]">*</span>
                 </label>
                 <input
                   id={`criterion-name-${criterion.id}`}
                   type="text"
                   maxLength={64}
                   value={criterion.name}
-                  onChange={(e) =>
-                    handleFieldChange(criterion.id, "name", e.target.value)
-                  }
+                  onChange={(e) => handleFieldChange(criterion.id, "name", e.target.value)}
                   placeholder="e.g., Sunlight as Energy Source"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="lp-input mt-1.5"
                 />
               </div>
 
               <div className="sm:col-span-4">
                 <label
                   htmlFor={`criterion-score-${criterion.id}`}
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-[13px] font-semibold text-[#15231D]"
                 >
-                  Maximum Score <span className="text-rose-600">*</span>
+                  Maximum Score <span className="text-[#B3322B]">*</span>
                 </label>
                 <input
                   id={`criterion-score-${criterion.id}`}
@@ -148,44 +129,36 @@ export function RubricEditor({
                   max={100}
                   step="0.5"
                   value={criterion.maxPoints}
-                  onChange={(e) =>
-                    handleFieldChange(criterion.id, "maxPoints", e.target.value)
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  onChange={(e) => handleFieldChange(criterion.id, "maxPoints", e.target.value)}
+                  className="lp-input lp-num mt-1.5"
                 />
               </div>
 
               <div className="sm:col-span-12">
                 <label
                   htmlFor={`criterion-desc-${criterion.id}`}
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-[13px] font-semibold text-[#15231D]"
                 >
-                  Description <span className="text-rose-600">*</span>
+                  Description <span className="text-[#B3322B]">*</span>
                 </label>
                 <textarea
                   id={`criterion-desc-${criterion.id}`}
                   rows={2}
                   maxLength={500}
                   value={criterion.description}
-                  onChange={(e) =>
-                    handleFieldChange(
-                      criterion.id,
-                      "description",
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => handleFieldChange(criterion.id, "description", e.target.value)}
                   placeholder="Describe what a complete response demonstrates for full credit."
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="lp-input mt-1.5"
                 />
               </div>
 
               <div className="sm:col-span-12">
                 <label
                   htmlFor={`criterion-concepts-${criterion.id}`}
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-[13px] font-semibold text-[#15231D]"
                 >
                   Expected Concepts{" "}
-                  <span className="font-normal text-slate-500">
+                  <span className="font-normal text-[#55655C]">
                     (optional, comma-separated)
                   </span>
                 </label>
@@ -194,14 +167,10 @@ export function RubricEditor({
                   type="text"
                   value={criterion.expectedConcepts}
                   onChange={(e) =>
-                    handleFieldChange(
-                      criterion.id,
-                      "expectedConcepts",
-                      e.target.value
-                    )
+                    handleFieldChange(criterion.id, "expectedConcepts", e.target.value)
                   }
                   placeholder="e.g., sunlight provides energy, chlorophyll absorbs light"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="lp-input mt-1.5"
                 />
               </div>
             </div>
@@ -210,7 +179,7 @@ export function RubricEditor({
       </div>
 
       {validationError && (
-        <p className="text-xs font-medium text-rose-700" role="alert">
+        <p className="text-[14px] font-semibold text-[#B3322B]" role="alert">
           {validationError}
         </p>
       )}

@@ -31,17 +31,17 @@ export function QuestionSelector({
     isScannedNoText;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {hasDetectedQuestions && (
-        <fieldset className="space-y-2.5">
+        <fieldset className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <legend className="text-sm font-semibold text-slate-900">
+            <legend className="text-[16px] font-semibold text-[#15231D]">
               Select a Detected Question
             </legend>
             <button
               type="button"
               onClick={() => onToggleManualQuestion(!useManualQuestion)}
-              className="text-xs font-semibold text-indigo-700 hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-1.5 py-0.5"
+              className="rounded-full px-3 py-1 text-[13px] font-semibold text-[#1F6F5B] hover:bg-[#EEF5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F5B]"
             >
               {useManualQuestion
                 ? "Use detected question instead"
@@ -49,7 +49,7 @@ export function QuestionSelector({
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {worksheet.questions.map((question) => {
               const isSelected =
                 !useManualQuestion &&
@@ -58,10 +58,10 @@ export function QuestionSelector({
               return (
                 <label
                   key={`${question.question_number}-${question.label}`}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
+                  className={`flex cursor-pointer items-start gap-3.5 rounded-[16px] border p-4 transition-colors duration-200 ${
                     isSelected
-                      ? "border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-500"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                      ? "border-[#1F6F5B] bg-[#EEF5F2]/75 ring-1 ring-[#1F6F5B]"
+                      : "border-[#E9E0CB] bg-[#FFFDF8] hover:border-[#CFC3A6]"
                   }`}
                 >
                   <input
@@ -73,20 +73,20 @@ export function QuestionSelector({
                       onToggleManualQuestion(false);
                       onSelectQuestionNumber(question.question_number);
                     }}
-                    className="mt-1 h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="mt-1 h-4 w-4 border-[#CFC3A6] accent-[#1F6F5B]"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                      <span className="lp-num rounded-full border border-[#E9E0CB] bg-[#FAF6EC] px-2.5 py-0.5 text-[12px] font-semibold text-[#15231D]">
                         Question {question.question_number}
                       </span>
                       {question.page_number && (
-                        <span className="text-xs text-slate-500">
+                        <span className="lp-num text-[12px] text-[#55655C]">
                           Page {question.page_number}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1.5 whitespace-pre-wrap text-sm text-slate-800">
+                    <p className="mt-2 whitespace-pre-wrap text-[16px] leading-[1.6] text-[#15231D]">
                       {question.text}
                     </p>
                   </div>
@@ -98,23 +98,21 @@ export function QuestionSelector({
       )}
 
       {showManualInput && (
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label
-              htmlFor="manual-question-text"
-              className="block text-sm font-semibold text-slate-900"
-            >
-              Manual Question Text{" "}
-              {isScannedNoText || !hasDetectedQuestions || useManualQuestion ? (
-                <span className="text-rose-600">*</span>
-              ) : (
-                <span className="font-normal text-slate-500">(optional override)</span>
-              )}
-            </label>
-          </div>
-          <p className="text-xs text-slate-500">
+        <div className="space-y-2">
+          <label
+            htmlFor="manual-question-text"
+            className="block text-[15px] font-semibold text-[#15231D]"
+          >
+            Manual Question Text{" "}
+            {isScannedNoText || !hasDetectedQuestions || useManualQuestion ? (
+              <span className="text-[#B3322B]">*</span>
+            ) : (
+              <span className="font-normal text-[#55655C]">(optional override)</span>
+            )}
+          </label>
+          <p className="text-[14px] text-[#55655C]">
             {isScannedNoText
-              ? "This PDF appears scanned with no extractable text (OCR is not supported). Type or paste the exact question text here to proceed with assessment."
+              ? "This PDF appears scanned with no extractable text (OCR is not supported). Type or paste the exact question text here."
               : "Provide or refine the exact question prompt to evaluate the student answer against."}
           </p>
           <textarea
@@ -124,7 +122,7 @@ export function QuestionSelector({
             value={manualQuestionText}
             onChange={(event) => onChangeManualQuestion(event.target.value)}
             placeholder="e.g., Explain how sunlight contributes to glucose production in photosynthesis."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="lp-input"
           />
         </div>
       )}

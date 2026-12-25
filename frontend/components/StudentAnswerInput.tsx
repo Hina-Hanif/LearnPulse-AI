@@ -2,37 +2,32 @@
 
 const MAX_ANSWER_LENGTH = 4000;
 
-interface StudentAnswerInputProps {
-  value: string;
-  onChange: (value: string) => void;
-  validationError: string | null;
-}
-
 export function StudentAnswerInput({
   value,
   onChange,
   validationError,
-}: StudentAnswerInputProps) {
-  const charCount = value.length;
-
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  validationError: string | null;
+}) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label
           htmlFor="student-answer-textarea"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-[15px] font-semibold text-[#15231D]"
         >
-          Student Response Text <span className="text-rose-600">*</span>
+          Student Response Text <span className="text-[#B3322B]">*</span>
         </label>
-        <span className="text-xs font-medium text-slate-500">
-          {charCount.toLocaleString()} / {MAX_ANSWER_LENGTH.toLocaleString()}{" "}
-          characters
+        <span className="lp-num text-[13px] text-[#55655C]">
+          {value.length.toLocaleString()} / {MAX_ANSWER_LENGTH.toLocaleString()}
         </span>
       </div>
 
-      <p className="text-xs text-slate-500">
-        Paste or transcribe the student&apos;s answer exactly as written. Do not
-        include student names, IDs, or personal identifying information.
+      <p className="text-[14px] text-[#55655C]">
+        Transcribe the student&apos;s answer exactly as written. Do not include
+        student names or identifying details.
       </p>
 
       <textarea
@@ -42,11 +37,11 @@ export function StudentAnswerInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Enter the student's written answer here..."
-        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        className="lp-input leading-[1.7]"
       />
 
       {validationError && (
-        <p className="text-xs font-medium text-rose-700" role="alert">
+        <p className="text-[14px] font-semibold text-[#B3322B]" role="alert">
           {validationError}
         </p>
       )}

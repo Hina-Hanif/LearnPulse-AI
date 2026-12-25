@@ -67,19 +67,18 @@ export function AlternativeFormatPanel({
   onDismissError,
 }: AlternativeFormatPanelProps) {
   return (
-    <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+    <div className="lp-paper-sheet space-y-5 p-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+          <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
             Step 1 of 4
           </span>
-          <h3 className="mt-0.5 text-base font-semibold text-slate-900">
+          <h3 className="mt-1 font-display text-[22px] font-medium text-[#15231D]">
             Generate Equivalent Alternative Question
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
-            Adjust question presentation while preserving the learning objective
-            and conceptual difficulty. You can edit the generated prompt before
-            using it.
+          <p className="mt-1 text-[14px] text-[#55655C]">
+            Change presentation while preserving the learning objective and
+            difficulty. Edit the wording freely before use.
           </p>
         </div>
 
@@ -87,47 +86,43 @@ export function AlternativeFormatPanel({
           type="button"
           onClick={onGenerate}
           disabled={generating}
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="lp-btn-green shrink-0"
         >
-          {generating ? "Generating Format..." : "Generate Alternative Format"}
+          {generating ? "Generating..." : "Generate Alternative Format"}
         </button>
       </div>
 
-      {/* Original Question & Objective Context */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
             Original Question
           </p>
-          <p className="mt-1.5 whitespace-pre-wrap text-sm text-slate-800">
+          <p className="mt-2 whitespace-pre-wrap text-[15px] text-[#15231D]">
             {originalQuestion}
           </p>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
             Learning Objective (Preserved)
           </p>
-          <p className="mt-1.5 text-sm text-slate-800">{learningObjective}</p>
+          <p className="mt-2 text-[15px] text-[#15231D]">{learningObjective}</p>
         </div>
       </div>
 
-      {/* Format Selection */}
       <div>
         <label
           htmlFor="alternative-format-select"
-          className="block text-xs font-semibold text-slate-700"
+          className="block text-[14px] font-semibold text-[#15231D]"
         >
           Alternative Presentation Format
         </label>
         <select
           id="alternative-format-select"
           value={preferredFormat}
-          onChange={(e) =>
-            onChangeFormat(e.target.value as AlternativeFormatType)
-          }
+          onChange={(e) => onChangeFormat(e.target.value as AlternativeFormatType)}
           disabled={generating}
-          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:max-w-md"
+          className="lp-input mt-1.5 sm:max-w-md"
         >
           {ALTERNATIVE_FORMAT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -135,18 +130,20 @@ export function AlternativeFormatPanel({
             </option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-slate-500">
-          {
-            ALTERNATIVE_FORMAT_OPTIONS.find((o) => o.value === preferredFormat)
-              ?.hint
-          }
+        <p className="mt-1.5 text-[13px] text-[#55655C]">
+          {ALTERNATIVE_FORMAT_OPTIONS.find((o) => o.value === preferredFormat)?.hint}
         </p>
       </div>
 
       {generating && (
         <LoadingState
-          title="Generating equivalent alternative-format question..."
-          description="Checking conceptual equivalence and preserving the learning objective without adding answer clues."
+          title="Generating equivalent wording..."
+          description="Keeping the same learning objective and avoiding extra clues."
+          stages={[
+            "Reading original prompt",
+            "Reframing presentation",
+            "Checking conceptual equivalence",
+          ]}
         />
       )}
 
@@ -160,16 +157,16 @@ export function AlternativeFormatPanel({
       )}
 
       {generated && (
-        <div className="space-y-4 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
+        <div className="space-y-4 rounded-[16px] border border-[#1F6F5B]/30 bg-[#EEF5F2]/60 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+            <span className="rounded-full border border-[#1F6F5B]/30 bg-[#FFFDF8] px-3 py-0.5 text-[12px] font-semibold text-[#1F6F5B]">
               Generated Alternative Format
             </span>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              className={`rounded-full border px-3 py-0.5 text-[12px] font-semibold ${
                 generated.equivalence_confident
-                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                  : "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200"
+                  ? "border-[#1F6F5B]/35 bg-[#EEF5F2] text-[#1F6F5B]"
+                  : "border-[#7A4E00]/35 bg-[#FAF2E1] text-[#7A4E00]"
               }`}
             >
               {generated.equivalence_confident
@@ -180,7 +177,7 @@ export function AlternativeFormatPanel({
 
           {generated.teacher_review_warning && (
             <div
-              className="rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950"
+              className="rounded-[12px] border border-[#7A4E00]/30 bg-[#FAF2E1] p-3.5 text-[14px] text-[#593900]"
               role="status"
             >
               <strong className="font-semibold">Teacher Review Warning:</strong>{" "}
@@ -191,7 +188,7 @@ export function AlternativeFormatPanel({
           <div>
             <label
               htmlFor="editable-alternative-question"
-              className="block text-xs font-semibold text-slate-800"
+              className="block text-[14px] font-semibold text-[#15231D]"
             >
               Alternative-Format Question (Editable Before Use)
             </label>
@@ -201,24 +198,24 @@ export function AlternativeFormatPanel({
               maxLength={2500}
               value={editedAlternativeQuestion}
               onChange={(e) => onEditAlternativeQuestion(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="lp-input mt-1.5"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-[12px] border border-[#E9E0CB] bg-[#FFFDF8] p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
                 Format Description
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-700">
+              <p className="mt-1.5 text-[14px] text-[#15231D]">
                 {generated.format_description}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-[12px] border border-[#E9E0CB] bg-[#FFFDF8] p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
                 Equivalence Explanation
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-700">
+              <p className="mt-1.5 text-[14px] text-[#15231D]">
                 {generated.equivalence_explanation}
               </p>
             </div>

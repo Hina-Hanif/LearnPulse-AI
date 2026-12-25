@@ -1,13 +1,16 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { BrandMark } from "@/components/LandingNav";
+import { LP_EASE, LP_SPRING } from "@/components/MotionProvider";
 
 interface NavItem {
   label: string;
   href: string;
-  description: string;
+  subtitle: string;
   icon: (active: boolean) => ReactNode;
 }
 
@@ -15,10 +18,10 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: "Overview",
     href: "/",
-    description: "Workspace home & workflow",
+    subtitle: "Product story",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-600" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[#F2B632]" : "text-[#A9BDB1]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -28,18 +31,18 @@ const NAV_ITEMS: NavItem[] = [
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
-          d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"
+          d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"
         />
       </svg>
     ),
   },
   {
-    label: "Worksheet Assessment",
+    label: "Assessment",
     href: "/assessment",
-    description: "Upload PDF & evaluate response",
+    subtitle: "Upload & evaluate",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-600" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[#F2B632]" : "text-[#A9BDB1]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -55,12 +58,12 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    label: "Assessment History",
+    label: "History",
     href: "/history",
-    description: "Current session only",
+    subtitle: "This session",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-600" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[#F2B632]" : "text-[#A9BDB1]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -78,10 +81,10 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: "Settings",
     href: "/settings",
-    description: "Backend & API status",
+    subtitle: "Connection status",
     icon: (active) => (
       <svg
-        className={`h-5 w-5 shrink-0 ${active ? "text-indigo-600" : "text-slate-400"}`}
+        className={`h-5 w-5 shrink-0 ${active ? "text-[#F2B632]" : "text-[#A9BDB1]"}`}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -91,12 +94,7 @@ const NAV_ITEMS: NavItem[] = [
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
-          d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"
-        />
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+          d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"
         />
       </svg>
     ),
@@ -113,52 +111,36 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onCloseMobile();
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseMobile();
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen, onCloseMobile]);
 
-  const navContent = (
-    <div className="flex h-full flex-col bg-white border-r border-slate-200">
-      <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
+  const renderContent = (id: "desktop" | "mobile") => (
+    <div className="flex h-full flex-col border-r border-[#2E5244] bg-[#183A2F] text-[#F4EFE0]">
+      <div className="flex h-20 items-center justify-between border-b border-[#2E5244] px-6">
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2B632]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-            <svg
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 12h3.5l2.5-6 4 12 2.5-6H21"
-              />
-            </svg>
-          </span>
+          <BrandMark className="h-6 w-7" />
           <div>
-            <span className="block text-sm font-semibold tracking-tight text-slate-900">
-              LearnPulse AI
+            <span className="block font-display text-[17px] font-medium leading-tight text-[#F4EFE0]">
+              LearnPulse
             </span>
-            <span className="block text-[11px] font-medium text-slate-500">
-              Teacher Workspace
+            <span className="block text-[11px] font-medium text-[#A9BDB1]">
+              Teacher Desk
             </span>
           </div>
         </Link>
+
         <button
           type="button"
           onClick={onCloseMobile}
-          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:hidden"
+          className="rounded-lg p-1.5 text-[#A9BDB1] hover:bg-[#10261F] hover:text-[#F4EFE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2B632] lg:hidden"
           aria-label="Close navigation menu"
         >
           <svg
@@ -169,21 +151,15 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             strokeWidth={2}
             aria-hidden="true"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Primary navigation">
+      <nav className="flex-1 space-y-1.5 px-4 py-6" aria-label="Primary navigation">
         {NAV_ITEMS.map((item) => {
           const active =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
           return (
             <Link
@@ -191,36 +167,48 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
               href={item.href}
               onClick={onCloseMobile}
               aria-current={active ? "page" : undefined}
-              className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`group relative flex items-center gap-3 rounded-[14px] px-3.5 py-3 text-[15px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2B632] ${
                 active
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                  ? "font-semibold text-[#F4EFE0]"
+                  : "font-medium text-[#A9BDB1] hover:bg-[#10261F]/45 hover:text-[#F4EFE0]"
               }`}
             >
-              {item.icon(active)}
-              <div className="min-w-0 flex-1">
-                <div className="truncate">{item.label}</div>
-                <div
-                  className={`truncate text-xs font-normal ${
-                    active ? "text-indigo-600/80" : "text-slate-500"
-                  }`}
-                >
-                  {item.description}
-                </div>
+              {active && (
+                <motion.span
+                  layoutId={`sidebar-pill-${id}`}
+                  transition={LP_SPRING}
+                  className="absolute inset-0 rounded-[14px] border border-[#2E5244] bg-[#10261F]"
+                  aria-hidden="true"
+                />
+              )}
+              {active && (
+                <motion.span
+                  layoutId={`sidebar-bar-${id}`}
+                  transition={LP_SPRING}
+                  className="absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-[#F2B632]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">{item.icon(active)}</span>
+              <div className="relative z-10 min-w-0">
+                <span className="block truncate leading-tight">{item.label}</span>
+                <span className="block truncate text-[12px] font-normal text-[#A9BDB1]">
+                  {item.subtitle}
+                </span>
               </div>
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-4">
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <p className="text-xs font-semibold text-slate-700">
-            Responsible AI Notice
+      <div className="border-t border-[#2E5244] p-5">
+        <div className="rounded-[14px] border border-[#2E5244] bg-[#10261F]/65 p-4">
+          <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#F2B632]">
+            Responsible AI
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Educational assessment support only. Not a medical or
-            learning-disability diagnosis tool.
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#A9BDB1]">
+            Educational support only — not a diagnosis. The teacher always has
+            the final say.
           </p>
         </div>
       </div>
@@ -229,25 +217,38 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
 
   return (
     <>
-      <aside className="hidden w-64 shrink-0 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block">
-        {navContent}
+      <aside className="hidden w-[264px] shrink-0 lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block">
+        {renderContent("desktop")}
       </aside>
 
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-50 flex lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation"
-        >
+      <AnimatePresence>
+        {mobileOpen && (
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 w-72 max-w-[85vw]">{navContent}</div>
-        </div>
-      )}
+            className="fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-[#10261F]/60"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.32, ease: LP_EASE }}
+              className="relative z-10 w-[280px] max-w-[85vw] shadow-xl"
+            >
+              {renderContent("mobile")}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

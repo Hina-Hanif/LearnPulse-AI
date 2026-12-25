@@ -11,24 +11,21 @@ const DECISION_OPTIONS = [
   "Keep Unclear — Follow-up Check Needed",
 ];
 
-interface TeacherDecisionPanelProps {
-  savedDecision: TeacherDecisionRecord | null;
-  onSaveDecision: (record: TeacherDecisionRecord) => void;
-}
-
 export function TeacherDecisionPanel({
   savedDecision,
   onSaveDecision,
-}: TeacherDecisionPanelProps) {
-  const [reviewed, setReviewed] = useState<boolean>(
-    savedDecision?.reviewed ?? false
-  );
-  const [decision, setDecision] = useState<string>(
+}: {
+  savedDecision: TeacherDecisionRecord | null;
+  onSaveDecision: (record: TeacherDecisionRecord) => void;
+}) {
+  const [reviewed, setReviewed] = useState(savedDecision?.reviewed ?? false);
+  const [decision, setDecision] = useState(
     savedDecision?.decision ?? DECISION_OPTIONS[0]
   );
-  const [notes, setNotes] = useState<string>(savedDecision?.notes ?? "");
-  const [furtherAssessmentRequired, setFurtherAssessmentRequired] =
-    useState<boolean>(savedDecision?.furtherAssessmentRequired ?? false);
+  const [notes, setNotes] = useState(savedDecision?.notes ?? "");
+  const [furtherAssessmentRequired, setFurtherAssessmentRequired] = useState(
+    savedDecision?.furtherAssessmentRequired ?? false
+  );
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,62 +39,58 @@ export function TeacherDecisionPanel({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <form onSubmit={handleSubmit} className="lp-paper-sheet space-y-5 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+          <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
             Step 4 of 4
           </span>
-          <h3 className="mt-0.5 text-base font-semibold text-slate-900">
-            Teacher Review & Decision
+          <h3 className="mt-1 font-display text-[22px] font-medium text-[#15231D]">
+            Teacher Review &amp; Decision
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
-            You remain the final decision-maker. Record your judgment and
-            whether follow-up assessment is needed.
+          <p className="mt-1 text-[14px] text-[#55655C]">
+            You have the final say. Confirm or adjust the working hypothesis.
           </p>
         </div>
 
         {savedDecision && (
-          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-            Saved in Session (
-            {new Date(savedDecision.updatedAt).toLocaleTimeString()})
+          <span className="rounded-full border border-[#1F6F5B]/35 bg-[#EEF5F2] px-3 py-1 text-[12px] font-semibold text-[#1F6F5B]">
+            Saved ({new Date(savedDecision.updatedAt).toLocaleTimeString()})
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="space-y-3">
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-4">
             <input
               type="checkbox"
               checked={reviewed}
               onChange={(e) => setReviewed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-1 h-4 w-4 accent-[#1F6F5B]"
             />
-            <span className="text-xs text-slate-800">
-              <strong className="block font-semibold text-slate-900">
-                Mark result as reviewed
-              </strong>
-              Confirm you have examined the evidence from both student answers.
+            <span className="text-[14px] text-[#15231D]">
+              <strong className="block font-semibold">Mark result as reviewed</strong>
+              <span className="text-[#55655C]">
+                Confirm you inspected evidence from both answers.
+              </span>
             </span>
           </label>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-4">
             <input
               type="checkbox"
               checked={furtherAssessmentRequired}
               onChange={(e) => setFurtherAssessmentRequired(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-1 h-4 w-4 accent-[#1F6F5B]"
             />
-            <span className="text-xs text-slate-800">
-              <strong className="block font-semibold text-slate-900">
+            <span className="text-[14px] text-[#15231D]">
+              <strong className="block font-semibold">
                 Further assessment required
               </strong>
-              Flag this case for an oral check-in or additional classroom
-              observation.
+              <span className="text-[#55655C]">
+                Flag for an oral check-in or classroom follow-up.
+              </span>
             </span>
           </label>
         </div>
@@ -106,7 +99,7 @@ export function TeacherDecisionPanel({
           <div>
             <label
               htmlFor="teacher-decision-select"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-[13px] font-semibold text-[#15231D]"
             >
               Teacher Decision
             </label>
@@ -114,7 +107,7 @@ export function TeacherDecisionPanel({
               id="teacher-decision-select"
               value={decision}
               onChange={(e) => setDecision(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="lp-input mt-1.5"
             >
               {DECISION_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -127,7 +120,7 @@ export function TeacherDecisionPanel({
           <div>
             <label
               htmlFor="teacher-decision-notes"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-[13px] font-semibold text-[#15231D]"
             >
               Teacher Notes (optional)
             </label>
@@ -137,22 +130,18 @@ export function TeacherDecisionPanel({
               maxLength={1000}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Record classroom context, next check-in plan, or adjustments..."
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              placeholder="Record classroom context or follow-up plans..."
+              className="lp-input mt-1.5"
             />
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-xs text-slate-500">
-          Temporary session storage only: teacher decisions will not persist
-          after page refresh or server restart.
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E0CB] pt-4">
+        <p className="text-[13px] text-[#55655C]">
+          Session-only storage — clears on refresh.
         </p>
-        <button
-          type="submit"
-          className="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-        >
+        <button type="submit" className="lp-btn-green !py-2.5 !text-[14px]">
           Save Teacher Decision
         </button>
       </div>

@@ -2,34 +2,27 @@
 
 import type { InterventionRecommendation } from "@/lib/types";
 
-interface LearningGuidanceCardProps {
-  recommendation: InterventionRecommendation;
-}
-
 export function LearningGuidanceCard({
   recommendation,
-}: LearningGuidanceCardProps) {
+}: {
+  recommendation: InterventionRecommendation;
+}) {
   return (
-    <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-4">
+    <div className="lp-paper-sheet space-y-6 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E9E0CB] pb-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+          <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
             Step 2 of 5
           </span>
-          <h3 className="mt-0.5 text-base font-semibold text-slate-900">
+          <h3 className="mt-1 font-display text-[22px] font-medium text-[#15231D]">
             Personalized Learning Guidance
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
-            Grounded in observed student responses and anchored to the approved
-            learning objective.
-          </p>
         </div>
-
         <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+          className={`rounded-full border px-3 py-1 text-[12px] font-semibold ${
             recommendation.barrier_analysis_available
-              ? "bg-indigo-50 text-indigo-800 ring-1 ring-inset ring-indigo-200"
-              : "bg-slate-100 text-slate-700"
+              ? "border-[#1F6F5B]/35 bg-[#EEF5F2] text-[#1F6F5B]"
+              : "border-[#E9E0CB] bg-[#FAF6EC] text-[#55655C]"
           }`}
         >
           {recommendation.barrier_analysis_available
@@ -40,10 +33,10 @@ export function LearningGuidanceCard({
 
       {recommendation.barrier_analysis_note && (
         <div
-          className={`rounded-lg border px-3.5 py-2.5 text-xs ${
+          className={`rounded-[12px] border px-4 py-3 text-[14px] ${
             recommendation.barrier_analysis_available
-              ? "border-indigo-200 bg-indigo-50/50 text-indigo-950"
-              : "border-amber-200 bg-amber-50/70 text-amber-950"
+              ? "border-[#1F6F5B]/25 bg-[#EEF5F2]/70 text-[#15231D]"
+              : "border-[#7A4E00]/25 bg-[#FAF2E1] text-[#593900]"
           }`}
         >
           {recommendation.barrier_analysis_note}
@@ -51,71 +44,65 @@ export function LearningGuidanceCard({
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-5">
+          <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
             Simple Explanation
           </h4>
-          <p className="mt-2 text-sm leading-relaxed text-slate-800">
-            {recommendation.simple_explanation ||
-              recommendation.targeted_explanation}
+          <p className="mt-2 text-[15px] leading-[1.65] text-[#15231D]">
+            {recommendation.simple_explanation || recommendation.targeted_explanation}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Recommended Learning Activity
+        <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-5">
+          <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
+            Recommended Activity
           </h4>
-          <p className="mt-2 text-sm leading-relaxed text-slate-800">
+          <p className="mt-2 text-[15px] leading-[1.65] text-[#15231D]">
             {recommendation.next_learning_activity}
           </p>
         </div>
       </div>
 
-      {/* Step-by-step guidance */}
       {recommendation.step_by_step_guidance.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FFFDF8] p-5">
+          <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
             Step-by-Step Guidance
           </h4>
-          <ol className="mt-3 space-y-2 text-sm text-slate-800">
+          <ol className="mt-3 space-y-2.5 text-[15px] text-[#15231D]">
             {recommendation.step_by_step_guidance.map((step, idx) => (
-              <li key={`step-${idx}`} className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">
+              <li key={`step-${idx}`} className="flex items-start gap-3">
+                <span className="lp-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#183A2F] text-[12px] font-bold text-[#F4EFE0]">
                   {idx + 1}
                 </span>
-                <span className="leading-relaxed">{step}</span>
+                <span className="leading-[1.6]">{step}</span>
               </li>
             ))}
           </ol>
         </div>
       )}
 
-      {/* Expected Outcome & Reassessment Approach */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-emerald-900">
+        <div className="rounded-[14px] border border-[#1F6F5B]/30 bg-[#EEF5F2]/70 p-5">
+          <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#1F6F5B]">
             Expected Learning Outcome
           </h4>
-          <p className="mt-2 text-sm leading-relaxed text-emerald-950">
+          <p className="mt-2 text-[15px] text-[#15231D]">
             {recommendation.expected_learning_outcome}
           </p>
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
-            Suggested Reassessment Approach
+        <div className="rounded-[14px] border border-[#E9E0CB] bg-[#FAF6EC] p-5">
+          <h4 className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#55655C]">
+            Reassessment Approach
           </h4>
-          <p className="mt-2 text-sm leading-relaxed text-indigo-950">
+          <p className="mt-2 text-[15px] text-[#15231D]">
             {recommendation.reassessment_recommendation}
           </p>
         </div>
       </div>
 
-      {/* Teacher Facilitation Note */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-700">
-        <strong className="font-semibold text-slate-900">
-          Teacher Guidance:
-        </strong>{" "}
+      <div className="rounded-[12px] border border-[#E9E0CB] bg-[#FAF6EC] px-4 py-3 text-[14px] text-[#55655C]">
+        <strong className="font-semibold text-[#15231D]">Teacher Guidance:</strong>{" "}
         {recommendation.teacher_guidance}
       </div>
     </div>
